@@ -479,6 +479,25 @@
   .sync-help ol{margin:8px 0 0;padding-left:20px;}
   .sync-help b{color:var(--chalk);}
   .card-actions{display:flex;gap:10px;margin-top:4px;}
+
+  /* ---------- 이거 몰라 / 다 몰라, 틀린 단어 확인 ---------- */
+  .pick-box{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(640px,94%);margin-top:6px;}
+  .pick-title{font-size:0.95rem;color:var(--chalk-dim);}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+  .chip{
+    padding:10px 18px;border-radius:999px;border:2px solid rgba(243,239,225,0.35);background:rgba(243,239,225,0.08);
+    color:var(--chalk);font-size:1.15rem;font-family:'Noto Sans KR',sans-serif;cursor:pointer;touch-action:manipulation;
+  }
+  .chip.on{background:#e2776a;border-color:#e2776a;color:#3a0f0a;font-weight:700;}
+  .btn.ghost{background:rgba(243,239,225,0.14);color:var(--chalk);}
+  .btn:disabled{opacity:.4;}
+  #reviewModal{padding:0;align-items:stretch;justify-content:stretch;z-index:115;}
+  #reviewModal .modal-box{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;gap:12px;}
+  .rev-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+  .rev-card{flex:none;padding:18px 20px;border-radius:14px;background:rgba(243,239,225,0.07);box-shadow:inset 0 0 0 2px rgba(243,239,225,0.1);}
+  .rev-card .en{font-family:'Gaegu',sans-serif;font-weight:700;font-size:2.2rem;color:var(--gold);line-height:1.15;word-break:break-word;}
+  .rev-card .ko{margin-top:6px;font-size:1.3rem;color:#f1f5ff;line-height:1.5;}
+  .rev-ok{flex:none;align-self:center;margin:14px 0 36px;padding:16px 72px;font-size:1.3rem;}
 </style>
 </head>
 <body>
@@ -512,11 +531,24 @@
         <input id="typeInput" type="text" placeholder="영어 단어를 써 보세요" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
         <button class="retry-btn" id="typeSubmit" type="button">제출</button>
       </div>
+      <button class="retry-btn hidden" id="acceptBtn" type="button">정답으로 인정</button>
       <button class="retry-btn hidden" id="nextBtn" type="button">다음</button>
       <button class="retry-btn" id="revealBtn">뜻 확인</button>
       <div class="controls" id="controls">
         <button class="btn btn-o" id="btnO">기억나요</button>
         <button class="btn btn-x" id="btnX">다시 외울래요</button>
+      </div>
+      <div class="controls hidden" id="xChoice">
+        <button class="btn btn-x" id="btnPart" type="button">이거 몰라</button>
+        <button class="btn btn-x" id="btnAll" type="button">다 몰라</button>
+      </div>
+      <div class="pick-box hidden" id="pickBox">
+        <div class="pick-title">모르는 뜻을 모두 골라 주세요</div>
+        <div class="chips" id="chips"></div>
+        <div class="controls">
+          <button class="btn ghost" id="pickCancel" type="button">취소</button>
+          <button class="btn btn-x" id="pickDone" type="button" disabled>선택 완료</button>
+        </div>
       </div>
     </div>
   </div>
@@ -536,6 +568,7 @@
     <div class="add-src" id="addSrc"></div>
     <div class="row end">
       <button class="m-btn ghost" type="button" data-close="addModal">닫기</button>
+      <button class="m-btn ghost" type="button" id="addNoteBtn">추가설명</button>
       <button class="m-btn" id="addConfirm" type="button">퀴즈에 추가</button>
     </div>
   </div>
@@ -562,6 +595,16 @@
       <button class="m-btn ghost" type="button" data-close="hardModal">닫기</button>
     </div>
     <div class="hard-list" id="hardList"></div>
+  </div>
+</div>
+
+<div class="modal hidden sticky" id="reviewModal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="hard-head">
+      <h3>틀린 단어 확인</h3>
+      <div class="m-status" id="revInfo"></div>
+    </div>
+    <div class="rev-list" id="revList"></div>
   </div>
 </div>
 
@@ -646,23 +689,26 @@ function migrateLib(){   // 동기화 기능이 생기기 전에 만든 단어/�
   let ch=false;
   for(const w of addedWords){const k=keyOf(w);if(!LIB.words[k]){LIB.words[k]={en:w.en,ko:w.ko,t:1,d:0};ch=true;}}
   for(const [k,t] of Object.entries(notes)){if(!LIB.notes[k]){LIB.notes[k]={text:t,t:1};ch=true;}}
-  for(const k of S.hard){if(!LIB.hard[k]){LIB.hard[k]={t:1,r:0};ch=true;}}
+  for(const k of S.hard){if(!LIB.hard[k]){const w=wordByKey.get(k);LIB.hard[k]={t:1,r:0,m:(S.hardM&&S.hardM[k])||(w?splitMeanings(w.ko):[])};ch=true;}}
   if(ch)saveLib();
 }
 const openModal=id=>{$(id).classList.remove('hidden');};
 const closeModal=id=>{$(id).classList.add('hidden');};
 
 /* ===== 사이클 방식 퀴즈 =====
-   한 사이클 = 모든 단어를 무작위 순서로 한 번씩. 끝나면 순서를 새로 섞어 다음 사이클.
-   문제의 약 20%는 뜻을 보고 영어 단어를 직접 쓰는 방식이에요.
+   한 사이클 = 모든 단어를 무작위 순서로 한 번씩.
+   - 문제의 약 20%는 뜻을 보고 영어 단어를 직접 써요.
+   - 틀린 단어는 바로 틀린 단어장에 들어가요.
+   - 한 사이클이 끝나면: 틀린 단어 확인 화면 → 틀린 단어만 모은 서술형 복습 → 다음 사이클
    진행 상황은 브라우저에 저장돼서 나갔다 들어와도 이어져요. */
 const OK_TEXT='나이쨔', NG_TEXT='ㅉ';   // 맞히면 이것만, 틀리면 이것만
 const STREAK_GOAL=7;       // 이 사이클 수만큼 연속으로 맞히면 삭제할지 물어봐요
 const REVERSE_RATE=0.2;    // 뜻을 보고 영어를 쓰는 문제의 비율
-let S=null, revealed=false, busy=false, advTimer=null, waitNext=false, curMode='en2ko', shownKey=null;
+let S=null, revealed=false, busy=false, advTimer=null, waitNext=false, curMode='en2ko', shownKey=null, lastRetry=null;
 const wordByKey=new Map();
 function rebuildMap(){wordByKey.clear();for(const w of getPool())wordByKey.set(keyOf(w),w);}
 const curWord=()=>wordByKey.get(S.order[S.pos]);
+const isTyped=m=>m==='ko2en'||m==='en2ko_t';   // 직접 쓰는 문제 (영어 쓰기 / 한글 뜻 쓰기)
 function saveState(){lsSave(LS_STATE,S);}
 function loadState(){
   try{const v=JSON.parse(localStorage.getItem(LS_STATE));
@@ -674,27 +720,63 @@ function newOrder(avoidFirst){
   if(avoidFirst!=null&&o.length>1&&o[0]===avoidFirst){[o[0],o[1]]=[o[1],o[0]];}
   return o;
 }
+/* 뜻을 쉼표/세미콜론 기준으로 나누기 (괄호 안은 그대로) */
+function splitMeanings(ko){
+  const out=[];let cur='',d=0;
+  for(const ch of ko){
+    if('([{'.includes(ch))d++;else if(')]}'.includes(ch))d=Math.max(0,d-1);
+    if((ch===','||ch===';')&&d===0){if(cur.trim())out.push(cur.trim());cur='';}else cur+=ch;
+  }
+  if(cur.trim())out.push(cur.trim());
+  return out.length?out:[ko];
+}
+function fillMeaning(m,text){m.textContent=text;}
+function hardMeanings(k){
+  const w=wordByKey.get(k),m=S.hardM[k];
+  return (m&&m.length)?m:(w?splitMeanings(w.ko):[]);
+}
+/* 틀린 단어장에 넣기: 이미 있으면 몰랐던 뜻을 더해요 */
+function addHard(k,ms){
+  const merged=(S.hardM[k]||[]).slice();
+  for(const m of ms)if(!merged.includes(m))merged.push(m);
+  S.hardM[k]=merged;
+  if(!S.hard.includes(k))S.hard.push(k);
+  const prev=LIB.hard[k];
+  LIB.hard[k]={t:Date.now(),r:prev?(prev.r||0):0,m:merged};
+  saveLib();scheduleSync();
+}
+function dropFromRetry(keys){
+  const R=S.retry;if(!R)return;
+  const q=[];let idx=0;
+  R.queue.forEach((k,i)=>{if(keys.has(k))return;q.push(k);if(i<R.idx)idx++;});
+  R.queue=q;R.idx=idx;
+  R.wrong=R.wrong.filter(k=>!keys.has(k));
+  R.log=(R.log||[]).filter(e=>!keys.has(e.k));
+}
 /* 목록에서 단어 빼기 (삭제 / 목록에서 사라진 단어) */
 function purge(keys){
   const order=[];let pos=0;
   S.order.forEach((k,i)=>{if(keys.has(k))return;order.push(k);if(i<S.pos)pos++;});
   S.order=order;S.pos=pos;
-  for(const k of keys){delete S.ans[k];delete S.wans[k];delete S.streak[k];delete S.wrongStreak[k];}
+  for(const k of keys){delete S.ans[k];delete S.wans[k];delete S.streak[k];delete S.wrongStreak[k];delete S.hardM[k];}
   S.hard=S.hard.filter(k=>!keys.has(k));
   S.pending=S.pending.filter(k=>!keys.has(k));
+  dropFromRetry(keys);
 }
 function endCycle(){
   const last=S.order[S.order.length-1];
   const cand=S.order.filter(k=>(S.streak[k]||0)>=STREAK_GOAL&&wordByKey.has(k));
   S.cycle++;S.order=newOrder(last);S.pos=0;S.ans={};S.wans={};S.pending=cand;
+  S.phase=S.hard.some(k=>wordByKey.has(k))?'review':'quiz';S.retry=null;
   saveState();
 }
 function initQuiz(){
   rebuildMap();
   S=loadState();
-  if(!S){S={order:newOrder(),pos:0,cycle:1,ans:{},wans:{},streak:{},okIdx:0,ngIdx:0,pending:[],hard:[],wrongStreak:{}};}
+  if(!S){S={order:newOrder(),pos:0,cycle:1,ans:{},wans:{},streak:{},okIdx:0,ngIdx:0,pending:[],hard:[],hardM:{},wrongStreak:{},phase:'quiz',retry:null};}
   S.pending=S.pending||[];S.okIdx=S.okIdx||0;S.ngIdx=S.ngIdx||0;
-  S.hard=S.hard||[];S.wrongStreak=S.wrongStreak||{};S.wans=S.wans||{};
+  S.hard=S.hard||[];S.hardM=S.hardM||{};S.wrongStreak=S.wrongStreak||{};S.wans=S.wans||{};
+  S.phase=S.phase||'quiz';S.retry=S.retry||null;
   migrateLib();
   // 저장된 상태를 현재 단어 목록과 맞추기
   const gone=new Set(S.order.filter(k=>!wordByKey.has(k)));
@@ -712,9 +794,14 @@ function initQuiz(){
 }
 function refreshView(){
   clearTimeout(advTimer);busy=false;waitNext=false;
-  if(!S.order.length){showEmpty();return;}
-  if(S.pos>=S.order.length)endCycle();
+  if(!S.order.length){closeModal('reviewModal');showEmpty();return;}
+  if(S.phase==='retry'&&(!S.retry||!S.hard.length)){S.phase='quiz';S.retry=null;}
+  if(S.phase==='review'&&!S.hard.length)S.phase='quiz';
+  if(S.phase==='quiz'&&S.pos>=S.order.length)endCycle();
+  if(S.phase!=='review')closeModal('reviewModal');
+  if(S.phase==='retry'){showRetryQuestion();return;}
   renderHistory();showWord();
+  if(S.phase==='review'){showReview();return;}
   if(S.pending.length)openDelPrompt();
 }
 function showEmpty(){
@@ -723,38 +810,25 @@ function showEmpty(){
   const wd=$('wordDisplay');wd.classList.add('ko-prompt');
   wd.textContent='단어가 없어요. 아래 "추가" 버튼으로 단어를 넣어 보세요.';
   $('meaning').textContent='';$('feedback').textContent='';
-  $('typeBox').classList.add('hidden');$('nextBtn').classList.add('hidden');
+  for(const id of ['typeBox','nextBtn','acceptBtn','xChoice','pickBox'])$(id).classList.add('hidden');
   $('revealBtn').classList.remove('hidden');$('controls').classList.remove('hidden');
   $('revealBtn').disabled=true;$('btnO').disabled=true;$('btnX').disabled=true;
   updateProgress();updateNoteBtn();
 }
 
-/* 뜻 표시: 가장 자주 쓰이는 첫 번째 뜻에만 ★ (별은 노란색, 글자는 흰색) */
-function splitMeanings(ko){
-  const out=[];let cur='',d=0;
-  for(const ch of ko){
-    if('([{'.includes(ch))d++;else if(')]}'.includes(ch))d=Math.max(0,d-1);
-    if((ch===','||ch===';')&&d===0){if(cur.trim())out.push(cur.trim());cur='';}else cur+=ch;
-  }
-  if(cur.trim())out.push(cur.trim());
-  return out.length?out:[ko];
-}
-function fillMeaning(m,ko){
-  const parts=splitMeanings(ko);
-  m.replaceChildren();
-  const mark=()=>{const x=document.createElement('span');x.className='starmark';x.textContent='★';return x;};
-  m.append(mark(),document.createTextNode(' '+parts[0]+' '),mark());
-  if(parts.length>1)m.appendChild(document.createTextNode('  '+parts.slice(1).join(', ')));
-}
 function showAnswer(w){
   const m=$('meaning');m.replaceChildren();
   const en=document.createElement('div');en.className='ans-en';en.textContent=w.en;
   const ko=document.createElement('div');fillMeaning(ko,w.ko);
   m.append(en,ko);
 }
-
 function updateProgress(){
-  $('progressCount').textContent=`${S.pos} / ${S.order.length} · ${S.cycle}사이클`;
+  if(S.phase==='retry'&&S.retry){
+    const R=S.retry;
+    $('progressCount').textContent=`복습 ${R.round}라운드 · ${R.idx} / ${R.queue.length}`;
+  }else{
+    $('progressCount').textContent=`${S.pos} / ${S.order.length} · ${S.cycle}사이클`;
+  }
   $('hardCount').textContent=S.hard.length;
 }
 function addHistoryItem(w,known,typed){
@@ -767,38 +841,50 @@ function addHistoryItem(w,known,typed){
 }
 function renderHistory(){
   const list=$('wordList');list.replaceChildren();
-  for(let i=0;i<S.pos;i++){
-    const k=S.order[i],w=wordByKey.get(k);
-    if(w&&k in S.ans)addHistoryItem(w,S.ans[k],!!S.wans[k]);
+  if(S.phase==='retry'&&S.retry){
+    for(const e of (S.retry.log||[])){const w=wordByKey.get(e.k);if(w)addHistoryItem(w,e.known,true);}
+  }else{
+    for(let i=0;i<S.pos;i++){
+      const k=S.order[i],w=wordByKey.get(k);
+      if(w&&k in S.ans)addHistoryItem(w,S.ans[k],!!S.wans[k]);
+    }
   }
   list.scrollTop=list.scrollHeight;
 }
-/* 이번 문제를 어떤 방식으로 낼지: 한 번 정하면 나갔다 들어와도 그대로 */
-function pickMode(k){
-  const tag=k+'#'+S.cycle;
-  if(S.modeFor!==tag){S.mode=Math.random()<REVERSE_RATE?'ko2en':'en2ko';S.modeFor=tag;saveState();}
+/* 이번 문제를 어떤 방식으로 낼지: 한 번 정하면 나갔다 들어와도 그대로
+   일반 사이클: 80% 뜻 떠올리기 / 20% 뜻을 보고 영어 쓰기,  복습 사이클: 영어 쓰기 / 한글 뜻 쓰기 반반 */
+function pickMode(k,retry){
+  const tag=(retry?'r'+S.retry.round+':':'')+k+'#'+S.cycle;
+  if(S.modeFor!==tag){
+    S.mode=retry?(Math.random()<0.5?'ko2en':'en2ko_t'):(Math.random()<REVERSE_RATE?'ko2en':'en2ko');
+    S.modeFor=tag;saveState();
+  }
   return S.mode;
 }
-function showWord(){
-  const k=S.order[S.pos],w=wordByKey.get(k);
-  shownKey=k;revealed=false;waitNext=false;
-  curMode=pickMode(k);
+function setupQuestion(w,mode){
+  curMode=mode;revealed=false;waitNext=false;
   $('meaning').textContent='';$('feedback').textContent='';
   $('feedback').classList.remove('strong-feedback');$('feedback').style.color='';
-  $('nextBtn').classList.add('hidden');
+  for(const id of ['nextBtn','acceptBtn','xChoice','pickBox'])$(id).classList.add('hidden');
   const wd=$('wordDisplay');
-  if(curMode==='ko2en'){
-    wd.classList.add('ko-prompt');wd.textContent=w.ko;
-    $('revealBtn').classList.add('hidden');$('controls').classList.add('hidden');
-    $('typeBox').classList.remove('hidden');
-    $('typeInput').value='';$('typeInput').disabled=false;$('typeSubmit').disabled=false;
-    try{$('typeInput').focus();}catch(e){}
-  }else{
+  if(mode==='en2ko'){
     wd.classList.remove('ko-prompt');wd.textContent=w.en;
     $('typeBox').classList.add('hidden');
     $('revealBtn').classList.remove('hidden');$('controls').classList.remove('hidden');
     $('revealBtn').disabled=false;$('btnO').disabled=true;$('btnX').disabled=true;
+  }else{
+    if(mode==='ko2en'){wd.classList.add('ko-prompt');wd.textContent=w.ko;$('typeInput').placeholder='영어 단어를 써 보세요';}
+    else{wd.classList.remove('ko-prompt');wd.textContent=w.en;$('typeInput').placeholder='한글 뜻을 써 보세요';}
+    $('revealBtn').classList.add('hidden');$('controls').classList.add('hidden');
+    $('typeBox').classList.remove('hidden');
+    $('typeInput').value='';$('typeInput').disabled=false;$('typeSubmit').disabled=false;
+    if(S.phase!=='review'&&!(S.pending&&S.pending.length)){try{$('typeInput').focus();}catch(e){}}   // 확인 화면·삭제 창 뒤에서 키보드가 올라오지 않게
   }
+}
+function showWord(){
+  const k=S.order[S.pos],w=wordByKey.get(k);
+  shownKey=k;
+  setupQuestion(w,pickMode(k,false));
   updateProgress();updateNoteBtn();
 }
 function reveal(){
@@ -807,21 +893,22 @@ function reveal(){
   $('revealBtn').disabled=true;$('btnO').disabled=false;$('btnX').disabled=false;
   updateNoteBtn();
 }
-/* 정답/오답 기록 (두 방식 공통) */
-function commit(known,typed){
+function setFeedback(known){
+  $('feedback').textContent=known?OK_TEXT:NG_TEXT;
+  $('feedback').classList.toggle('strong-feedback',!known);
+  $('feedback').style.color=known?'#8fe0c4':'#ff3978';
+}
+/* 일반 사이클 정답/오답 기록 (틀리면 바로 틀린 단어장에 들어가요) */
+function commit(known,typed,meanings){
   busy=true;
   const k=S.order[S.pos],w=curWord();
   S.ans[k]=known;
   if(typed)S.wans[k]=true;
   S.streak[k]=known?(S.streak[k]||0)+1:0;
-  S.wrongStreak[k]=known?0:(S.wrongStreak[k]||0)+1;
-  if(S.wrongStreak[k]>=2&&!S.hard.includes(k)){S.hard.push(k);LIB.hard[k]={t:Date.now(),r:0};saveLib();scheduleSync();}
-  const msg=known?OK_TEXT:NG_TEXT;
+  if(!known)addHard(k,(meanings&&meanings.length)?meanings:splitMeanings(w.ko));
   S.pos++;saveState();
   addHistoryItem(w,known,typed);$('wordList').scrollTop=$('wordList').scrollHeight;
-  $('feedback').textContent=msg;
-  $('feedback').classList.toggle('strong-feedback',!known);
-  $('feedback').style.color=known?'#8fe0c4':'#ff3978';
+  setFeedback(known);
   updateProgress();
 }
 function answer(known){
@@ -830,37 +917,152 @@ function answer(known){
   commit(known,false);
   advTimer=setTimeout(refreshView,900);
 }
+/* "다시 외울래요" → 이거 몰라 / 다 몰라 */
+let pickSel=new Set();
+function updatePickUI(){$('pickDone').disabled=pickSel.size===0;}
+function finishWrong(ms){
+  $('xChoice').classList.add('hidden');$('pickBox').classList.add('hidden');
+  commit(false,false,ms);
+  advTimer=setTimeout(refreshView,900);
+}
+function openPick(){
+  const parts=splitMeanings(curWord().ko);
+  pickSel=new Set();
+  const box=$('chips');box.replaceChildren();
+  parts.forEach((p,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=p;
+    b.addEventListener('click',()=>{
+      if(pickSel.has(i)){pickSel.delete(i);b.classList.remove('on');}
+      else{pickSel.add(i);b.classList.add('on');}
+      updatePickUI();
+    });
+    box.appendChild(b);
+  });
+  $('xChoice').classList.add('hidden');$('pickBox').classList.remove('hidden');updatePickUI();
+}
+$('btnX').addEventListener('click',()=>{
+  if(!revealed||busy||curMode!=='en2ko')return;
+  $('controls').classList.add('hidden');$('xChoice').classList.remove('hidden');
+});
+$('btnAll').addEventListener('click',()=>{if(!busy&&curMode==='en2ko')finishWrong(splitMeanings(curWord().ko));});
+$('btnPart').addEventListener('click',()=>{if(!busy&&curMode==='en2ko')openPick();});
+$('pickCancel').addEventListener('click',()=>{
+  $('pickBox').classList.add('hidden');$('xChoice').classList.add('hidden');$('controls').classList.remove('hidden');
+});
+$('pickDone').addEventListener('click',()=>{
+  if(busy||!pickSel.size)return;
+  const parts=splitMeanings(curWord().ko);
+  finishWrong(parts.filter((p,i)=>pickSel.has(i)));
+});
+
+/* 직접 쓰는 문제 채점 */
 const norm=s=>String(s).trim().toLowerCase().replace(/\s+/g,' ');
+const koNorm=s=>String(s).replace(/\([^)]*\)|\[[^\]]*\]/g,'').toLowerCase().replace(/[\s~\-·.,;:!?'"“”‘’]/g,'');
+function koMatches(typed,ko){
+  const t=koNorm(typed);if(!t)return false;
+  for(const part of splitMeanings(ko)){
+    const m=koNorm(part);if(!m)continue;
+    if(t===m)return true;
+    if(t.length>=2&&m.length>=2&&(m.startsWith(t)||t.startsWith(m)))return true;
+  }
+  return false;
+}
 function submitTyped(){
-  if(busy||curMode!=='ko2en'||!shownKey)return;
+  if(busy||!shownKey||!isTyped(curMode))return;
   const typed=$('typeInput').value;
   if(!typed.trim())return;
-  const w=curWord();
-  const known=norm(typed)===norm(w.en);
+  const retry=S.phase==='retry'&&S.retry;
+  const w=wordByKey.get(shownKey);
+  const known=curMode==='ko2en'?norm(typed)===norm(w.en):koMatches(typed,w.ko);
   $('typeInput').disabled=true;$('typeSubmit').disabled=true;
   revealed=true;showAnswer(w);
-  commit(known,true);
+  if(retry)commitRetry(known);else commit(known,true);
   updateNoteBtn();
   if(known){advTimer=setTimeout(refreshView,900);}
-  else{waitNext=true;$('nextBtn').classList.remove('hidden');}
+  else{
+    waitNext=true;$('nextBtn').classList.remove('hidden');
+    if(retry&&curMode==='en2ko_t')$('acceptBtn').classList.remove('hidden');   // 한글 뜻은 표현이 다양해서 내가 맞다고 인정할 수 있어요
+  }
 }
 $('revealBtn').addEventListener('click',reveal);
 $('btnO').addEventListener('click',()=>answer(true));
-$('btnX').addEventListener('click',()=>answer(false));
 $('typeSubmit').addEventListener('click',submitTyped);
 $('typeInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitTyped();}});
 $('nextBtn').addEventListener('click',()=>{if(waitNext)refreshView();});
+$('acceptBtn').addEventListener('click',()=>{
+  if(!waitNext||!S.retry||!lastRetry)return;
+  const R=S.retry,k=lastRetry.k;
+  R.wrong=R.wrong.filter(x=>x!==k);
+  for(let i=(R.log||[]).length-1;i>=0;i--){if(R.log[i].k===k){R.log[i].known=true;break;}}
+  saveState();
+  setFeedback(true);
+  waitNext=false;$('nextBtn').classList.add('hidden');$('acceptBtn').classList.add('hidden');
+  renderHistory();
+  advTimer=setTimeout(refreshView,600);
+});
+
+/* ===== 틀린 단어 확인 → 틀린 단어만 모은 서술형 복습 ===== */
+function showReview(){
+  const list=$('revList');list.replaceChildren();
+  const keys=S.hard.filter(k=>wordByKey.has(k)).slice().reverse();
+  $('revInfo').textContent=`틀린 단어 ${keys.length}개 · 끝까지 스크롤해서 보고, 맨 아래 "확인"을 눌러요`;
+  const frag=document.createDocumentFragment();
+  for(const k of keys){
+    const w=wordByKey.get(k);
+    const card=document.createElement('div');card.className='rev-card';
+    const en=document.createElement('div');en.className='en';en.textContent=w.en;
+    const ko=document.createElement('div');ko.className='ko';ko.textContent=hardMeanings(k).join(', ');
+    card.append(en,ko);frag.appendChild(card);
+  }
+  const ok=document.createElement('button');ok.type='button';ok.className='m-btn rev-ok';ok.textContent='확인';
+  ok.addEventListener('click',startRetry);
+  frag.appendChild(ok);
+  list.appendChild(frag);list.scrollTop=0;
+  openModal('reviewModal');
+}
+function startRetry(){
+  closeModal('reviewModal');
+  const keys=S.hard.filter(k=>wordByKey.has(k));
+  if(!keys.length){S.phase='quiz';saveState();refreshView();return;}
+  S.phase='retry';S.retry={round:1,queue:shuffle(keys),idx:0,wrong:[],log:[]};
+  S.modeFor=null;saveState();
+  refreshView();
+}
+function showRetryQuestion(){
+  const R=S.retry;
+  if(R.idx>=R.queue.length){
+    if(R.wrong.length){R.round++;R.queue=shuffle(R.wrong);R.idx=0;R.wrong=[];saveState();}  // 틀린 것만 다시
+    else{S.phase='quiz';S.retry=null;saveState();refreshView();return;}                       // 모두 맞힘 → 다음 사이클
+  }
+  const k=R.queue[R.idx],w=wordByKey.get(k);
+  shownKey=k;
+  setupQuestion(w,pickMode(k,true));
+  renderHistory();updateProgress();updateNoteBtn();
+}
+function commitRetry(known){
+  busy=true;
+  const R=S.retry,k=R.queue[R.idx],w=wordByKey.get(k);
+  if(!known)R.wrong.push(k);
+  R.log=R.log||[];R.log.push({k,known});
+  R.idx++;saveState();lastRetry={k};
+  addHistoryItem(w,known,true);$('wordList').scrollTop=$('wordList').scrollHeight;
+  setFeedback(known);
+  updateProgress();
+}
 
 /* ===== 추가설명 (단어마다 내가 적는 메모) =====
-   평소에는 읽기만 되고, 오른쪽 위 "설명 덧붙이기"를 눌러야 타이핑할 수 있어요. */
-let noteKey=null, noteEditing=false;
-const noteText=k=>notes[k]||'';
+   평소에는 읽기만 되고, 오른쪽 위 "설명 덧붙이기"를 눌러야 타이핑할 수 있어요.
+   단어를 추가하는 창에서도 같은 화면으로 미리 적어 둘 수 있어요. */
+const NEW_KEY='__new__';
+let noteKey=null, noteEditing=false, pendingNote='';
+const noteText=k=>k===NEW_KEY?pendingNote:(notes[k]||'');
 function updateNoteBtn(){
   const btn=$('openNote');
-  const hide=!shownKey||(curMode==='ko2en'&&!revealed);   // 뜻만 보고 영어를 쓰는 중에는 숨겨요(정답이 보이니까)
+  const hide=!shownKey||(isTyped(curMode)&&!revealed);   // 직접 쓰는 문제를 풀기 전에는 숨겨요(정답이 보일 수 있으니까)
   btn.classList.toggle('hidden',hide);
   btn.classList.toggle('has-note',!!(shownKey&&noteText(shownKey)));
 }
+function updateAddNoteBtn(){$('addNoteBtn').textContent=pendingNote?'추가설명 ●':'추가설명';}
 function renderNote(){
   const t=noteText(noteKey);
   $('noteView').textContent=t||'아직 설명이 없어요. 오른쪽 위 "설명 덧붙이기"를 눌러서 이 단어의 특징을 적어 보세요.';
@@ -878,13 +1080,23 @@ function openNote(k,showKo){
   $('noteKo').textContent=showKo?w.ko:'';
   renderNote();openModal('noteModal');
 }
+function openNewNote(){
+  const en=$('addWord').value.trim();
+  if(!en){$('addStatus').textContent='먼저 영어 단어를 입력해 주세요.';return;}
+  noteKey=NEW_KEY;noteEditing=false;
+  $('noteWord').textContent=en;
+  $('noteKo').textContent=$('addMeaning').value.trim();
+  renderNote();openModal('noteModal');
+}
 $('openNote').addEventListener('click',()=>{if(shownKey)openNote(shownKey,revealed);});
+$('addNoteBtn').addEventListener('click',openNewNote);
 $('noteEdit').addEventListener('click',()=>{
   noteEditing=true;$('noteArea').value=noteText(noteKey);renderNote();
   try{$('noteArea').focus();const L=$('noteArea').value.length;$('noteArea').setSelectionRange(L,L);}catch(e){}
 });
 $('noteSave').addEventListener('click',()=>{
   const v=$('noteArea').value.trim();
+  if(noteKey===NEW_KEY){pendingNote=v;noteEditing=false;renderNote();updateAddNoteBtn();return;}
   if(v)notes[noteKey]=v;else delete notes[noteKey];
   lsSave(LS_NOTES,notes);
   LIB.notes[noteKey]={text:v,t:Date.now()};saveLib();scheduleSync();
@@ -896,11 +1108,12 @@ $('noteClose').addEventListener('click',()=>{
   noteEditing=false;closeModal('noteModal');
 });
 
-/* ===== 틀린 단어장: 연속 두 사이클 모두 못 맞힌 단어 모음 (스크롤 사전) ===== */
+/* ===== 틀린 단어장: 틀린 단어가 바로 모여요 (스크롤 사전) ===== */
 function removeHard(k){
-  S.hard=S.hard.filter(x=>x!==k);
-  S.wrongStreak[k]=0;                       // 다시 연속 두 번 틀려야 단어장에 들어와요
+  S.hard=S.hard.filter(x=>x!==k);delete S.hardM[k];
+  S.wrongStreak[k]=0;
   if(LIB.hard[k])LIB.hard[k].r=Math.max(Date.now(),(LIB.hard[k].t||0)+1);
+  dropFromRetry(new Set([k]));
   saveLib();saveState();updateProgress();scheduleSync();
 }
 function renderHard(){
@@ -908,7 +1121,7 @@ function renderHard(){
   const list=$('hardList');list.replaceChildren();
   if(!keys.length){
     const e=document.createElement('div');e.className='hard-empty';
-    e.textContent='아직 없어요. 같은 단어를 두 사이클 연속으로 못 맞히면 여기에 모여요.';
+    e.textContent='아직 없어요. 틀린 단어는 자동으로 여기에 모여요.';
     list.appendChild(e);
   }else{
     const frag=document.createDocumentFragment();
@@ -916,7 +1129,7 @@ function renderHard(){
       const w=wordByKey.get(k);
       const card=document.createElement('div');card.className='hard-card';
       const en=document.createElement('div');en.className='en';en.textContent=w.en;
-      const ko=document.createElement('div');ko.className='ko';fillMeaning(ko,w.ko);
+      const ko=document.createElement('div');ko.className='ko';fillMeaning(ko,hardMeanings(k).join(', '));
       const acts=document.createElement('div');acts.className='card-actions';
       const nb=document.createElement('button');nb.type='button';nb.className='m-btn ghost';
       nb.textContent=noteText(k)?'추가설명 ●':'추가설명';
@@ -926,6 +1139,7 @@ function renderHard(){
       rb.addEventListener('click',()=>{
         if(!confirm(`"${w.en}"을(를) 틀린 단어장에서 뺄까요?\n(단어는 퀴즈에 그대로 남아요)`))return;
         const st=list.scrollTop;removeHard(k);renderHard();list.scrollTop=st;
+        if(S.phase==='retry')refreshView();   // 복습 중이면 문제 목록도 새로 맞춰요
       });
       acts.append(nb,rb);
       card.append(en,ko,acts);frag.appendChild(card);
@@ -1037,7 +1251,7 @@ async function lookupWord(q){
 }
 
 /* ===== 추가 ===== */
-$('openAdd').addEventListener('click',()=>{$('addStatus').textContent='';openModal('addModal');setTimeout(()=>$('addWord').focus(),50);});
+$('openAdd').addEventListener('click',()=>{$('addStatus').textContent='';pendingNote='';updateAddNoteBtn();openModal('addModal');setTimeout(()=>$('addWord').focus(),50);});
 let searching=false;
 function showLookupExtras(r){
   const ref=$('addRef');
@@ -1085,7 +1299,13 @@ $('addConfirm').addEventListener('click',()=>{
   const w={en,ko};
   addedWords.push(w);
   const ok=lsSave(LS_ADDED,addedWords);
-  LIB.words[keyOf(w)]={en:w.en,ko:w.ko,t:Date.now(),d:0};saveLib();scheduleSync();
+  LIB.words[keyOf(w)]={en:w.en,ko:w.ko,t:Date.now(),d:0};
+  if(pendingNote){   // 추가하면서 적어 둔 추가설명도 함께 저장
+    notes[keyOf(w)]=pendingNote;lsSave(LS_NOTES,notes);
+    LIB.notes[keyOf(w)]={text:pendingNote,t:Date.now()};
+    pendingNote='';updateAddNoteBtn();
+  }
+  saveLib();scheduleSync();
   rebuildMap();
   const wasEmpty=!S.order.length;
   // 이번 사이클의 바로 다음 순서에 끼워 넣기 (비어 있었다면 바로 첫 문제)
@@ -1205,7 +1425,13 @@ function mergeLib(a,b){
   }
   for(const k of keys(a.hard,b.hard)){
     const x=a.hard[k],y=b.hard[k];
-    out.hard[k]=!x?y:!y?x:{t:Math.max(x.t||0,y.t||0),r:Math.max(x.r||0,y.r||0)};
+    if(!x)out.hard[k]=y;
+    else if(!y)out.hard[k]=x;
+    else{
+      const tx=x.t||0,ty=y.t||0;
+      const m=tx>ty?(x.m||[]):ty>tx?(y.m||[]):[...new Set([...(x.m||[]),...(y.m||[])])];
+      out.hard[k]={t:Math.max(tx,ty),r:Math.max(x.r||0,y.r||0),m};
+    }
   }
   return out;
 }
@@ -1219,7 +1445,11 @@ function applyFromSync(){
   rebuildMap();
   const prevHard=new Set(S.hard);
   S.hard=Object.entries(LIB.hard).filter(([k,h])=>h&&(h.t||0)>(h.r||0)&&wordByKey.has(k)).sort((a,b)=>a[1].t-b[1].t).map(([k])=>k);
-  for(const k of prevHard){if(!S.hard.includes(k))S.wrongStreak[k]=0;}   // 다른 기기에서 뺀 단어는 연속 오답 기록도 초기화
+  S.hardM={};
+  for(const k of S.hard){const h=LIB.hard[k];S.hardM[k]=(h&&h.m&&h.m.length)?h.m:splitMeanings(wordByKey.get(k).ko);}
+  const removedHard=new Set([...prevHard].filter(k=>!S.hard.includes(k)));
+  for(const k of removedHard)S.wrongStreak[k]=0;   // 다른 기기에서 뺀 단어는 연속 오답 기록도 초기화
+  if(removedHard.size)dropFromRetry(removedHard);
   const gone=new Set(S.order.filter(k=>!wordByKey.has(k)));
   if(gone.size)purge(gone);
   const have=new Set(S.order);
@@ -1227,7 +1457,7 @@ function applyFromSync(){
     if(!have.has(k)){const at=S.pos+Math.floor(Math.random()*(S.order.length-S.pos+1));S.order.splice(at,0,k);}
   }
   saveState();
-  const need=(shownKey&&!wordByKey.has(shownKey))||(!shownKey&&S.order.length>0);
+  const need=(shownKey&&!wordByKey.has(shownKey))||(!shownKey&&S.order.length>0)||(S.phase==='retry'&&shownKey&&removedHard.has(shownKey));
   if(need&&!busy)refreshView();else{updateProgress();updateNoteBtn();}
 }
 function syncErrText(e){
