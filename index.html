@@ -7,9 +7,9 @@
 
 
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#14243e">
+<meta name="theme-color" content="#f5ecdd">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>단어연습</title>
@@ -21,15 +21,15 @@
     --wood-1:#ffead5;
     --wood-2:#ffdab4;
     --wood-3:#efbf8e;
-    --board:#14243e;
+    --board:#ffffff;
     --board-2:#0e1b30;
     --board-edge:#071020;
-    --chalk:#f1f5ff;
-    --chalk-dim:#bdcbe2;
-    --o-color:#8fe0c4;
+    --chalk:#111;
+    --chalk-dim:#555;
+    --o-color:#1a7f4b;
     --x-color:#f0938a;
     --tape:#e9dfae;
-    --gold:#e6cf8a;
+    --gold:#111;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
   html,body{height:100%;}
@@ -71,7 +71,7 @@
     padding:6px 0 14px;
   }
   header.title h1{
-    font-family:'Gaegu', sans-serif;
+    font-family:Arial,Arial,'Gaegu',sans-serif;
     font-weight:700;
     font-size:clamp(1.6rem, 3vw, 2.3rem);
     margin:0;
@@ -83,7 +83,7 @@
     margin:4px 0 0;
     font-size:0.85rem;
     color:#4f5968;
-    font-family:'Gaegu', sans-serif;
+    font-family:Arial,Arial,'Gaegu',sans-serif;
   }
 
   .board{
@@ -110,7 +110,7 @@
     min-height:0;
   }
   .sidebar h2{
-    font-family:'Gaegu', sans-serif;
+    font-family:Arial,Arial,'Gaegu',sans-serif;
     font-size:1.15rem;
     margin:0 0 4px;
     color:var(--chalk);
@@ -162,7 +162,7 @@
   }
   .word-list li.correct .mark{ color:var(--o-color); border:2px solid var(--o-color); }
   .word-list li.wrong .mark{ color:var(--x-color); border:2px solid var(--x-color); }
-  .word-list li .en{ color:var(--chalk); font-weight:700; font-family:'Gaegu', sans-serif; font-size:0.95rem;}
+  .word-list li .en{ color:var(--chalk); font-weight:700; font-family:Arial,Arial,'Gaegu',sans-serif; font-size:0.95rem;}
   .word-list li .ko{ color:var(--chalk-dim); display:block; margin-top:1px;}
   @keyframes dropIn{ from{opacity:0; transform:translateY(-6px);} to{opacity:1; transform:translateY(0);} }
 
@@ -189,7 +189,7 @@
   }
 
   .word-display{
-    font-family:'Caveat', cursive;
+    font-family:Arial,Helvetica,'Noto Sans KR',sans-serif;
     font-weight:700;
     font-size:clamp(3rem, 8vw, 5.2rem);
     color:var(--chalk);
@@ -231,7 +231,7 @@
     border:none;
     border-radius:16px;
     padding:26px 0;
-    font-family:'Gaegu', sans-serif;
+    font-family:Arial,Arial,'Gaegu',sans-serif;
     font-weight:700;
     font-size:2.6rem;
     cursor:pointer;
@@ -260,7 +260,7 @@
   .hidden{ display:none !important; }
 
   .result-screen h2{
-    font-family:'Gaegu', sans-serif;
+    font-family:Arial,Arial,'Gaegu',sans-serif;
     font-size:1.8rem;
     color:var(--gold);
     margin:0 0 4px;
@@ -309,7 +309,7 @@
   }
   .result-card.correct{ border-left-color:var(--o-color); }
   .result-card.wrong{ border-left-color:var(--x-color); }
-  .result-card .en{ font-family:'Gaegu', sans-serif; font-size:1.1rem; font-weight:700; color:var(--chalk); }
+  .result-card .en{ font-family:Arial,Arial,'Gaegu',sans-serif; font-size:1.1rem; font-weight:700; color:var(--chalk); }
   .result-card .ko{ font-size:0.75rem; color:var(--chalk-dim); display:block; margin-top:2px; line-height:1.3; }
   .result-card .mark{ float:right; font-family:'JetBrains Mono'; font-weight:700; }
   .result-card.correct .mark{ color:var(--o-color); }
@@ -320,7 +320,7 @@
     background:linear-gradient(180deg, var(--gold), #c9a94f);
     border:none;
     color:#3a2a08;
-    font-family:'Gaegu', sans-serif;
+    font-family:Arial,Arial,'Gaegu',sans-serif;
     font-weight:700;
     font-size:1.4rem;
     padding:14px 46px;
@@ -339,16 +339,16 @@
     .btn{ font-size:2rem; padding:20px 0; }
   }
 
-  #meaning{min-height:64px;text-align:center;font-size:clamp(1.1rem,2.2vw,1.7rem);padding:12px;color:#f1f5ff;}
+  #meaning{min-height:64px;text-align:center;font-size:clamp(1.1rem,2.2vw,1.7rem);padding:12px;color:#111;}
   #feedback{min-height:54px;text-align:center;font-size:2rem;font-weight:900;}
   #revealBtn{display:block;margin:8px auto 18px;padding:12px 30px;font-size:1.1rem;}
   .controls .btn{font-family:'Noto Sans KR',sans-serif;font-size:clamp(1rem,2vw,1.5rem);}
   .retry-btn:disabled{opacity:.45;cursor:default;}
-  #reviewNote{color:#bdcbe2;}
+  #reviewNote{color:#555;}
 
   #feedback{min-height:110px;display:flex;align-items:center;justify-content:center;}
-  #feedback.strong-feedback{font-size:clamp(2.6rem,7vw,5rem);font-weight:900;color:#ff3978;text-shadow:0 0 14px rgba(255,57,120,.45);line-height:1.2;}
-  #pronunciation{text-align:center;color:#c4d5f1;font-size:clamp(1rem,2.4vw,1.4rem);margin:0 0 12px;}
+  #feedback.strong-feedback{font-size:clamp(2.6rem,7vw,5rem);font-weight:900;color:#c0392b;text-shadow:0 0 14px rgba(255,57,120,.45);line-height:1.2;}
+  #pronunciation{text-align:center;color:#555;font-size:clamp(1rem,2.4vw,1.4rem);margin:0 0 12px;}
 
   /* ---------- 추가 / 삭제 ---------- */
   .toolbar{display:flex;gap:12px;justify-content:center;padding:6px 0 14px;}
@@ -369,7 +369,7 @@
     border-radius:14px;padding:18px;box-shadow:inset 0 0 0 4px var(--board-edge),0 20px 50px rgba(0,0,0,0.5);
     color:var(--chalk);
   }
-  .modal-box h3{margin:0;font-family:'Gaegu',sans-serif;font-size:1.5rem;color:var(--gold);}
+  .modal-box h3{margin:0;font-family:Arial,'Gaegu',sans-serif;font-size:1.5rem;color:var(--gold);}
   .modal-box .row{display:flex;gap:8px;}
   .modal-box .row.end{justify-content:flex-end;}
   .modal-box input[type=text]{
@@ -389,7 +389,7 @@
   .del-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;background:rgba(243,239,225,0.06);cursor:pointer;font-size:0.9rem;}
   .del-row.sel{background:rgba(240,147,138,0.22);outline:2px solid var(--x-color);}
   .del-row input{width:18px;height:18px;flex:none;accent-color:#e2776a;}
-  .del-row .en{font-family:'Gaegu',sans-serif;font-weight:700;font-size:1.05rem;flex:none;min-width:90px;}
+  .del-row .en{font-family:Arial,'Gaegu',sans-serif;font-weight:700;font-size:1.05rem;flex:none;min-width:90px;}
   .del-row .ko{color:var(--chalk-dim);font-size:0.8rem;line-height:1.3;}
   .del-list::-webkit-scrollbar{width:6px;}
   .del-list::-webkit-scrollbar-thumb{background:rgba(243,239,225,0.25);border-radius:4px;}
@@ -402,7 +402,7 @@
   .toolbar{padding:0 0 10px;}
   @media (max-width:720px){ .sidebar{height:180px;} }
 
-  .starmark{color:#ffd500;font-weight:900;text-shadow:0 0 8px rgba(255,213,0,0.55);}
+  .starmark{color:#d99000;font-weight:900;text-shadow:0 0 8px rgba(255,213,0,0.55);}
   .modal.sticky{z-index:110;}
 
   /* ---------- 틀린 단어장 ---------- */
@@ -425,8 +425,8 @@
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px;
     background:rgba(243,239,225,0.07);border-radius:16px;box-shadow:inset 0 0 0 2px rgba(243,239,225,0.12);
   }
-  .hard-card .en{font-family:'Gaegu',sans-serif;font-weight:700;font-size:clamp(2.6rem,8vw,5rem);color:var(--gold);line-height:1.1;word-break:break-word;}
-  .hard-card .ko{font-size:clamp(1.2rem,3vw,2rem);color:#f1f5ff;line-height:1.5;}
+  .hard-card .en{font-family:Arial,'Gaegu',sans-serif;font-weight:700;font-size:clamp(2.6rem,8vw,5rem);color:var(--gold);line-height:1.1;word-break:break-word;}
+  .hard-card .ko{font-size:clamp(1.2rem,3vw,2rem);color:#111;line-height:1.5;}
   .hard-empty{margin:auto;text-align:center;color:var(--chalk-dim);line-height:1.7;padding:20px;}
 
   /* ---------- 추가설명 / 쓰기 문제 ---------- */
@@ -436,7 +436,7 @@
     background:rgba(230,207,138,0.12);color:var(--gold);
     font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:0.95rem;cursor:pointer;touch-action:manipulation;
   }
-  .note-btn .dot{display:none;width:8px;height:8px;border-radius:50%;background:#ffd500;margin-left:7px;vertical-align:middle;}
+  .note-btn .dot{display:none;width:8px;height:8px;border-radius:50%;background:#d99000;margin-left:7px;vertical-align:middle;}
   .note-btn.has-note .dot{display:inline-block;}
   .word-display.ko-prompt{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:clamp(1.6rem,4.2vw,2.8rem);line-height:1.45;letter-spacing:0;}
   .type-box{display:flex;gap:10px;width:min(560px,92%);margin-top:16px;}
@@ -448,12 +448,12 @@
   .type-box input:focus{border-color:var(--gold);}
   .type-box .retry-btn{margin-top:0;padding:12px 28px;font-size:1.2rem;}
   #nextBtn{margin-top:14px;}
-  .ans-en{font-family:'Gaegu',sans-serif;font-weight:700;font-size:1.9rem;color:var(--gold);line-height:1.2;}
+  .ans-en{font-family:Arial,'Gaegu',sans-serif;font-weight:700;font-size:1.9rem;color:var(--gold);line-height:1.2;}
   #noteModal{padding:0;align-items:stretch;justify-content:stretch;z-index:120;}
   #noteModal .modal-box{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;gap:12px;}
   .note-head{display:flex;align-items:center;gap:12px;flex:none;}
   .note-title{flex:1;min-width:0;text-align:center;}
-  .note-title .en{font-family:'Gaegu',sans-serif;font-weight:700;font-size:1.9rem;color:var(--gold);line-height:1.2;}
+  .note-title .en{font-family:Arial,'Gaegu',sans-serif;font-weight:700;font-size:1.9rem;color:var(--gold);line-height:1.2;}
   .note-title .ko{font-size:0.95rem;color:var(--chalk-dim);}
   .note-actions{display:flex;gap:8px;flex:none;}
   .note-view{flex:1;min-height:0;overflow-y:auto;white-space:pre-wrap;word-break:break-word;line-height:1.7;font-size:1.15rem;padding:16px 18px;border-radius:12px;background:rgba(243,239,225,0.06);user-select:text;-webkit-user-select:text;}
@@ -472,7 +472,7 @@
   .tool-btn.sync{background:linear-gradient(180deg,#a9c7ff,#6f9bea);color:#0f2447;}
   .sdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:8px;background:#7d8aa3;vertical-align:middle;}
   .sdot.ok{background:#1fbf7a;}
-  .sdot.busy{background:#ffd500;}
+  .sdot.busy{background:#d99000;}
   .sdot.err{background:#ff3b52;}
   .sync-help{font-size:0.85rem;line-height:1.6;color:var(--chalk-dim);}
   .sync-help summary{cursor:pointer;color:var(--gold);font-weight:700;}
@@ -495,9 +495,77 @@
   #reviewModal .modal-box{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;gap:12px;}
   .rev-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
   .rev-card{flex:none;padding:18px 20px;border-radius:14px;background:rgba(243,239,225,0.07);box-shadow:inset 0 0 0 2px rgba(243,239,225,0.1);}
-  .rev-card .en{font-family:'Gaegu',sans-serif;font-weight:700;font-size:2.2rem;color:var(--gold);line-height:1.15;word-break:break-word;}
-  .rev-card .ko{margin-top:6px;font-size:1.3rem;color:#f1f5ff;line-height:1.5;}
+  .rev-card .en{font-family:Arial,'Gaegu',sans-serif;font-weight:700;font-size:2.2rem;color:var(--gold);line-height:1.15;word-break:break-word;}
+  .rev-card .ko{margin-top:6px;font-size:1.3rem;color:#111;line-height:1.5;}
   .rev-ok{flex:none;align-self:center;margin:14px 0 36px;padding:16px 72px;font-size:1.3rem;}
+  .word-display{font-size:clamp(2.4rem,7vw,4.4rem);}
+  #typeInput,#addWord,.ans-en{font-family:Arial,Helvetica,'Noto Sans KR',sans-serif;}
+  .blank{font-family:Arial,Helvetica,sans-serif;font-size:2rem;letter-spacing:6px;white-space:pre-wrap;}
+  .hint-note{font-size:.8rem;color:#555;}
+  .slots{width:100%;max-width:520px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px;}
+  .slot{display:flex;align-items:center;gap:8px;font-weight:700;}
+  .slot input{flex:1;min-width:0;padding:11px;border-radius:8px;border:2px solid #555;background:rgba(0,0,0,.25);color:#fff;font-size:16px;}
+  .slot input[readonly]{border-style:dashed;opacity:.65;}
+  .check-result{white-space:pre-wrap;line-height:1.5;color:#111;}
+  html,body{height:auto;}
+  body{min-height:100dvh;align-items:flex-start;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));}
+  .frame{margin:auto;min-width:0;}
+  .board>*,.main-area,.word-stage,.btn,.type-box input{min-width:0;}
+  .type-box,.slots{width:100%;max-width:560px;}
+  .type-box input{flex:1;width:0;}
+  .type-box .retry-btn{flex:none;padding:12px 16px;}
+  .toolbar{flex-wrap:wrap;}
+  .word-display,#meaning,.blank{max-width:100%;overflow-wrap:anywhere;}
+  .main-area{padding-top:56px;}
+  @media (max-width:720px){
+    body{padding-left:6px;padding-right:6px;}
+    .frame{padding:8px;}
+    .board{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px;}
+    .word-stage{min-height:110px;padding-bottom:0;}
+    .tool-btn{padding:9px 16px;font-size:.95rem;}
+    header.title{padding:0 0 6px;}
+  }
+  textarea.io{width:100%;height:80px;user-select:text;-webkit-user-select:text;}
+  .frame{background:#5a3f2e;border-radius:4px;border:2px solid #2e2018;}
+  .frame::before{display:none;}
+  .board,.result-screen,.sidebar,.modal-box,.score-box,.result-card,.word-list li{border-radius:3px;}
+  button,.btn,.tool-btn,.m-btn,.retry-btn,.note-btn,.hard-btn,.chip,.hard-btn b,input,textarea,.slot input,.type-box input,.del-row,.rev-card{border-radius:3px !important;font-family:'Noto Sans KR',sans-serif !important;}
+  .btn,.tool-btn,.retry-btn,.m-btn{box-shadow:0 2px 0 rgba(0,0,0,.45);background-image:none;}
+  .btn-o,.btn-x{background-image:none;}
+  .btn-o{background-color:#7fae8c;} .btn-x{background-color:#c4695c;}
+  .tool-btn,.retry-btn,.m-btn{background-color:#cdb47a;} .tool-btn.del,.m-btn.danger{background-color:#c4695c;} .m-btn.ghost{background-color:#34435f;}
+  header.title h1,.sidebar h2,.modal-box h3{font-family:'Noto Sans KR',sans-serif;}
+  .check-result a.naver{color:#1a7f4b;font-weight:700;}
+  :root{--chalk:#111;--chalk-dim:#555;--gold:#111;--board:#fff;--board-2:#fff;--board-edge:#ddd;--o-color:#1a7f4b;--x-color:#c0392b;}
+  body{background:#fff;color:#111;}
+  .frame,.board,.result-screen{background:#fff;border:0;box-shadow:none;padding:0;}
+  .sidebar,.score-box,.result-card,.word-list li,.del-row,.rev-card,.hard-list>*{background:#f4f4f4;color:#111;}
+  .word-list li .tape{display:none;}
+  .modal-box{box-shadow:0 10px 40px rgba(0,0,0,.25);border:1px solid #111;}
+  header.title h1,header.title p,.word-display{color:#111;text-shadow:none;}
+  input,textarea,.slot input,.type-box input,.modal-box input[type=text]{background:#fff !important;color:#111 !important;border:1px solid #888 !important;}
+  input:focus,textarea:focus{border-color:#111 !important;}
+  .btn,.tool-btn,.retry-btn,.m-btn,.tool-btn.del,.m-btn.danger,.btn-o,.btn-x{background:#111;color:#fff;border:1px solid #111;box-shadow:none;}
+  .btn-x,.tool-btn.del,.m-btn.ghost,.note-btn,.hard-btn,.chip{background:#fff;color:#111;border:1px solid #111;box-shadow:none;}
+  .m-btn.danger{background:#c0392b;border-color:#c0392b;color:#fff;}
+  .chip.on{background:#111;color:#fff;}
+  .hard-btn b{background:#111;color:#fff;}
+  /* 포근한 색 */
+  :root{--chalk:#4a3b32;--chalk-dim:#7a685b;--gold:#6b4f3f;--board:#fbf5ea;--board-2:#fbf5ea;--board-edge:#e6d9c4;}
+  body,.frame,.board,.result-screen,.modal-box{background:#f5ecdd;color:#4a3b32;}
+  header.title h1,header.title p,.word-display,#meaning{color:#4a3b32;}
+  .sidebar,.score-box,.result-card,.word-list li,.del-row,.rev-card,.hard-list>*{background:#ede0cb;color:#4a3b32;}
+  .modal-box{border-color:#d8c6aa;box-shadow:0 10px 30px rgba(74,59,50,.2);}
+  input,textarea,.slot input,.type-box input,.modal-box input[type=text]{background:#fdf9f2 !important;color:#4a3b32 !important;border-color:#cdb99c !important;}
+  input:focus,textarea:focus{border-color:#8a6a55 !important;}
+  .tool-btn,.retry-btn,.m-btn{background:#8a6a55;border-color:#8a6a55;color:#fffaf2;}
+  .tool-btn.del,.m-btn.ghost,.note-btn,.hard-btn,.chip{background:#fbf5ea;border-color:#b79e83;color:#4a3b32;}
+  .m-btn.danger{background:#c4695c;border-color:#c4695c;color:#fff;}
+  .chip.on,.hard-btn b{background:#8a6a55;color:#fffaf2;}
+  .controls .btn-o,.btn.btn-o{background:linear-gradient(180deg,#a7ecd4,#6fcfae);border:0;color:#123626;}
+  .controls .btn-x,.btn.btn-x{background:linear-gradient(180deg,#f6b0a8,#e2776a);border:0;color:#4a1712;}
+  .btn.ghost{background:#fbf5ea;border:1px solid #b79e83;color:#4a3b32;}
+  #openAdd,#revealBtn{background:#1f2937;border:1px solid #1f2937;color:#fff;}
 </style>
 </head>
 <body>
@@ -525,8 +593,8 @@
       <div class="toolbar">
         <button class="tool-btn" id="openAdd" type="button">추가</button>
         <button class="tool-btn del" id="openDel" type="button">삭제</button>
-        <button class="tool-btn sync" id="openSync" type="button">동기화<i class="sdot off" id="syncDot"></i></button>
       </div>
+      <div class="slots hidden" id="slots"></div>
       <div class="type-box hidden" id="typeBox">
         <input id="typeInput" type="text" placeholder="영어 단어를 써 보세요" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
         <button class="retry-btn" id="typeSubmit" type="button">제출</button>
@@ -608,32 +676,6 @@
   </div>
 </div>
 
-<div class="modal hidden" id="syncModal" role="dialog" aria-modal="true">
-  <div class="modal-box">
-    <h3>기기 동기화</h3>
-    <div class="m-status" id="syncInfo"></div>
-    <input id="syncToken" type="password" placeholder="GitHub 토큰 붙여넣기 (ghp_...)" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <div class="m-status" id="syncStatus">연결 안 됨</div>
-    <details class="sync-help">
-      <summary>토큰 만드는 방법</summary>
-      <ol>
-        <li>github.com에 로그인하고, 오른쪽 위 프로필 사진 → <b>Settings</b></li>
-        <li>맨 아래 <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Tokens (classic)</b></li>
-        <li><b>Generate new token → Generate new token (classic)</b></li>
-        <li>Note에 <b>wordmaster</b>, Expiration은 <b>No expiration</b></li>
-        <li>체크 칸에서 <b>gist</b> 하나만 체크하고 맨 아래 <b>Generate token</b></li>
-        <li>나오는 <b>ghp_...</b> 로 시작하는 토큰을 복사해서 위 칸에 붙여넣기 (한 번만 보여 줘요)</li>
-        <li>휴대폰에서도 같은 토큰을 붙여넣으면 돼요. 한 기기에서 동기화가 끝난 뒤에 다른 기기를 연결하세요.</li>
-      </ol>
-    </details>
-    <div class="row end">
-      <button class="m-btn ghost" type="button" data-close="syncModal">닫기</button>
-      <button class="m-btn danger hidden" type="button" id="syncOff">연결 끊기</button>
-      <button class="m-btn" type="button" id="syncGo">저장하고 동기화</button>
-    </div>
-  </div>
-</div>
-
 <div class="modal hidden sticky" id="noteModal" role="dialog" aria-modal="true">
   <div class="modal-box">
     <div class="note-head">
@@ -645,6 +687,8 @@
         <button class="m-btn hidden" type="button" id="noteSave">저장</button>
       </div>
     </div>
+    <button class="m-btn" type="button" id="noteCheck">검토</button>
+    <div class="check-result" id="checkResult" aria-live="polite"></div>
     <div class="note-view" id="noteView"></div>
     <textarea class="note-area hidden" id="noteArea" placeholder="이 단어의 특징을 적어 보세요" spellcheck="false"></textarea>
   </div>
@@ -810,7 +854,7 @@ function showEmpty(){
   const wd=$('wordDisplay');wd.classList.add('ko-prompt');
   wd.textContent='단어가 없어요. 아래 "추가" 버튼으로 단어를 넣어 보세요.';
   $('meaning').textContent='';$('feedback').textContent='';
-  for(const id of ['typeBox','nextBtn','acceptBtn','xChoice','pickBox'])$(id).classList.add('hidden');
+  for(const id of ['slots','typeBox','nextBtn','acceptBtn','xChoice','pickBox'])$(id).classList.add('hidden');
   $('revealBtn').classList.remove('hidden');$('controls').classList.remove('hidden');
   $('revealBtn').disabled=true;$('btnO').disabled=true;$('btnX').disabled=true;
   updateProgress();updateNoteBtn();
@@ -855,17 +899,65 @@ function renderHistory(){
    일반 사이클: 80% 뜻 떠올리기 / 20% 뜻을 보고 영어 쓰기,  복습 사이클: 영어 쓰기 / 한글 뜻 쓰기 반반 */
 function pickMode(k,retry){
   const tag=(retry?'r'+S.retry.round+':':'')+k+'#'+S.cycle;
+  if(retry&&givenOf(k).length){return 'en2ko_t';}
   if(S.modeFor!==tag){
     S.mode=retry?(Math.random()<0.5?'ko2en':'en2ko_t'):(Math.random()<REVERSE_RATE?'ko2en':'en2ko');
     S.modeFor=tag;saveState();
   }
   return S.mode;
 }
+/* 틀린 단어에서 이미 아는 뜻 (복습 때 그냥 보여 줘요) */
+function givenOf(k){
+  const w=wordByKey.get(k),m=S.hardM[k]||[];if(!w)return [];
+  const parts=splitMeanings(w.ko);
+  return parts.some(p=>m.includes(p))?parts.filter(p=>!m.includes(p)):[];
+}
+/* 영어 쓰기: 뜻이 겹치는 다른 단어가 있으면, 구별되는 글자를 뚫어서 보여 줘요 */
+function synonymHint(w){
+  const set=x=>splitMeanings(x.ko).map(koNorm).filter(Boolean);
+  const mine=set(w),me=w.en.toLowerCase();
+  const syn=getPool().filter(o=>o.en.toLowerCase()!==me&&set(o).some(m=>mine.includes(m))).map(o=>o.en.toLowerCase());
+  if(!syn.length)return null;
+  const open=new Set(),L=[...me],ok=i=>L[i]!==' '&&L[i]!=='-';
+  for(const s of syn){
+    if([...open].some(i=>L[i]!==s[i]))continue;
+    let i=L.findIndex((c,n)=>ok(n)&&!s.includes(c));
+    if(i<0)i=L.findIndex((c,n)=>ok(n)&&c!==s[n]);
+    if(i>=0)open.add(i);
+  }
+  if(!open.size)open.add(0);
+  return [...w.en].map((c,i)=>open.has(i)||!ok(i)?c:'_').join('');
+}
+function buildSlots(w){
+  const box=$('slots');box.replaceChildren();
+  const given=S.phase==='retry'?givenOf(shownKey):[];
+  splitMeanings(w.ko).forEach((p,i)=>{
+    const row=document.createElement('label');row.className='slot';row.append((i+1)+'.');
+    const inp=document.createElement('input');inp.type='text';inp.autocomplete='off';
+    if(given.includes(p)){inp.value=p;inp.readOnly=true;}
+    else inp.addEventListener('keydown',e=>{
+      if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();
+      const next=[...box.querySelectorAll('input:not([readonly])')].find(x=>!x.value.trim());
+      if(next)next.focus();else submitTyped();
+    });
+    row.appendChild(inp);box.appendChild(row);
+  });
+}
+/* 칸마다 서로 다른 뜻 하나씩 맞아야 정답 (순서는 상관없어요) */
+function slotsCorrect(w){
+  const given=S.phase==='retry'?givenOf(shownKey):[];
+  const left=splitMeanings(w.ko).filter(p=>!given.includes(p));
+  return [...$('slots').querySelectorAll('input:not([readonly])')].every(x=>{
+    const i=left.findIndex(p=>koMatches(x.value,p));
+    if(i<0)return false;left.splice(i,1);return true;
+  });
+}
 function setupQuestion(w,mode){
   curMode=mode;revealed=false;waitNext=false;
   $('meaning').textContent='';$('feedback').textContent='';
   $('feedback').classList.remove('strong-feedback');$('feedback').style.color='';
   for(const id of ['nextBtn','acceptBtn','xChoice','pickBox'])$(id).classList.add('hidden');
+  $('slots').classList.toggle('hidden',mode!=='en2ko_t');
   const wd=$('wordDisplay');
   if(mode==='en2ko'){
     wd.classList.remove('ko-prompt');wd.textContent=w.en;
@@ -878,7 +970,18 @@ function setupQuestion(w,mode){
     $('revealBtn').classList.add('hidden');$('controls').classList.add('hidden');
     $('typeBox').classList.remove('hidden');
     $('typeInput').value='';$('typeInput').disabled=false;$('typeSubmit').disabled=false;
-    if(S.phase!=='review'&&!(S.pending&&S.pending.length)){try{$('typeInput').focus();}catch(e){}}   // 확인 화면·삭제 창 뒤에서 키보드가 올라오지 않게
+    const slots=mode==='en2ko_t';
+    $('typeInput').classList.toggle('hidden',slots);
+    if(slots)buildSlots(w);
+    else{
+      const h=synonymHint(w);
+      if(h){
+        const a=document.createElement('div');a.className='blank';a.textContent=h;
+        const b=document.createElement('div');b.className='hint-note';b.textContent='뜻이 비슷한 단어가 있어서 힌트를 드려요';
+        $('meaning').append(a,b);
+      }
+    }
+    if(S.phase!=='review'&&!(S.pending&&S.pending.length)){try{(slots?$('slots').querySelector('input:not([readonly])'):$('typeInput')).focus();}catch(e){}}   // 확인 화면·삭제 창 뒤에서 키보드가 올라오지 않게
   }
 }
 function showWord(){
@@ -896,7 +999,7 @@ function reveal(){
 function setFeedback(known){
   $('feedback').textContent=known?OK_TEXT:NG_TEXT;
   $('feedback').classList.toggle('strong-feedback',!known);
-  $('feedback').style.color=known?'#8fe0c4':'#ff3978';
+  $('feedback').style.color=known?'#1a7f4b':'#c0392b';
 }
 /* 일반 사이클 정답/오답 기록 (틀리면 바로 틀린 단어장에 들어가요) */
 function commit(known,typed,meanings){
@@ -970,10 +1073,12 @@ function koMatches(typed,ko){
 function submitTyped(){
   if(busy||!shownKey||!isTyped(curMode))return;
   const typed=$('typeInput').value;
-  if(!typed.trim())return;
+  const slots=curMode==='en2ko_t';
+  if(slots?[...$('slots').querySelectorAll('input')].some(x=>!x.value.trim()):!typed.trim())return;
   const retry=S.phase==='retry'&&S.retry;
   const w=wordByKey.get(shownKey);
-  const known=curMode==='ko2en'?norm(typed)===norm(w.en):koMatches(typed,w.ko);
+  const known=curMode==='ko2en'?norm(typed)===norm(w.en):slotsCorrect(w);
+  $('slots').querySelectorAll('input').forEach(x=>x.disabled=true);
   $('typeInput').disabled=true;$('typeSubmit').disabled=true;
   revealed=true;showAnswer(w);
   if(retry)commitRetry(known);else commit(known,true);
@@ -1075,7 +1180,7 @@ function renderNote(){
 }
 function openNote(k,showKo){
   const w=wordByKey.get(k);if(!w)return;
-  noteKey=k;noteEditing=false;
+  noteKey=k;noteEditing=false;$('checkResult').textContent='';
   $('noteWord').textContent=w.en;
   $('noteKo').textContent=showKo?w.ko:'';
   renderNote();openModal('noteModal');
@@ -1083,13 +1188,58 @@ function openNote(k,showKo){
 function openNewNote(){
   const en=$('addWord').value.trim();
   if(!en){$('addStatus').textContent='먼저 영어 단어를 입력해 주세요.';return;}
-  noteKey=NEW_KEY;noteEditing=false;
+  noteKey=NEW_KEY;noteEditing=false;$('checkResult').textContent='';
   $('noteWord').textContent=en;
   $('noteKo').textContent=$('addMeaning').value.trim();
   renderNote();openModal('noteModal');
 }
 $('openNote').addEventListener('click',()=>{if(shownKey)openNote(shownKey,revealed);});
 $('addNoteBtn').addEventListener('click',openNewNote);
+const DM='https://api.datamuse.com/words?md=f&';
+const freq=x=>{const t=(x.tags||[]).find(t=>t.startsWith('f:'));return t?+t.slice(2):0;};
+function dist(a,b){const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]));
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}
+  return d[a.length][b.length];}
+/* 더 흔한 비슷한 철자가 있으면 그 단어를 돌려줘요 */
+async function spellFix(en){
+  const w=en.toLowerCase();if(!/^[a-z]{3,}$/.test(w))return null;
+  const urls=[DM+'sp='+w,DM+'sl='+w+'&max=20',DM+'sp='+w.slice(0,2)+'*&sl='+w+'&max=10'];
+  for(let i=0;i<w.length-1&&i<12;i++)if(w[i]!==w[i+1])urls.push(DM+'max=1&sp='+w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2));
+  const all=(await Promise.all(urls.map(u=>fetchJson(u)))).flat();
+  const own=Math.max(0,...all.filter(x=>x.word===w).map(freq));
+  if(own>=1)return null;
+  const c=all.filter(x=>x.word!==w&&/^[a-z]+$/.test(x.word)&&dist(w,x.word)<=2&&freq(x)>Math.max(1,own*5)).sort((a,b)=>dist(w,a.word)-dist(w,b.word)||freq(b)-freq(a));
+  return c.length?c[0].word:null;
+}
+async function dictCheck(w){
+  let fix=null;try{fix=await spellFix(w.en);}catch(e){}
+  const en=fix||w.en, r=await lookupWord(en), lines=[];
+  if(fix)lines.push(`철자: ${w.en} -> ${fix}`);
+  if(r.failed){lines.push('뜻 사전에 연결하지 못했어요.');return lines.join('\n');}
+  if(!fix&&!r.ko&&!r.defs.length)return '⚠️ 사전에 없는 단어예요. 철자를 확인해 주세요.';
+  if(!w.ko){if(r.ko)lines.push('뜻: '+r.ko);}
+  else if(!r.ko)lines.push('뜻은 네이버 사전에서 확인해 주세요.');
+  else if(!splitMeanings(w.ko).some(m=>splitMeanings(r.ko).some(d=>koMatches(m,d))))lines.push(`뜻: ${w.ko} -> ${r.ko} (확인해 보세요)`);
+  return lines.length?lines.join('\n'):'✅ 철자와 뜻이 괜찮아요.';
+}
+$('noteCheck').addEventListener('click',async()=>{
+  const key=noteKey,out=$('checkResult'),btn=$('noteCheck');
+  const w=key===NEW_KEY?{en:$('addWord').value.trim(),ko:$('addMeaning').value.trim()}:wordByKey.get(key);
+  if(!w)return;
+  btn.disabled=true;out.textContent='검토 중…';
+  const link=document.createElement('a');link.className='naver';link.target='_blank';link.rel='noopener';
+  try{
+    const text=await dictCheck(w);
+    if(noteKey===key){
+      out.textContent=text+'\n';
+      const fixed=(text.match(/-> ([a-z]+)$/m)||[])[1];
+      link.href='https://en.dict.naver.com/#/search?query='+encodeURIComponent(fixed||w.en);
+      link.textContent='네이버 영어사전에서 보기';out.appendChild(link);
+    }
+  }catch(e){out.textContent='검토하지 못했어요. 인터넷을 확인해 주세요.';}
+  finally{btn.disabled=false;}
+});
 $('noteEdit').addEventListener('click',()=>{
   noteEditing=true;$('noteArea').value=noteText(noteKey);renderNote();
   try{$('noteArea').focus();const L=$('noteArea').value.length;$('noteArea').setSelectionRange(L,L);}catch(e){}
@@ -1377,41 +1527,7 @@ function deleteKeys(keys){
    사이클 진행 상황과 연속 기록은 기기마다 따로예요. */
 const GIST_FILE='wordmaster-data.json';
 let syncing=false, syncAgain=false, syncTimer=null;
-function syncCfg(){try{return JSON.parse(localStorage.getItem(LS_SYNC))||null;}catch(e){return null;}}
-function saveCfg(c){if(c)lsSave(LS_SYNC,c);else{try{localStorage.removeItem(LS_SYNC);}catch(e){}}}
-function setSyncStatus(state,msg){
-  const d=$('syncDot');d.className='sdot '+state;
-  $('syncStatus').textContent=msg;
-}
-const pad2=n=>String(n).padStart(2,'0');
-const nowLabel=()=>{const d=new Date();return pad2(d.getHours())+':'+pad2(d.getMinutes());};
-async function gh(path,opts){
-  const cfg=syncCfg();
-  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),12000);
-  try{
-    const r=await fetch('https://api.github.com'+path,Object.assign({signal:ctl.signal},opts||{},{
-      headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+cfg.token,'Content-Type':'application/json'}
-    }));
-    const text=await r.text();let j=null;try{j=JSON.parse(text);}catch(e){}
-    if(!r.ok){const err=new Error((j&&j.message)||('HTTP '+r.status));err.status=r.status;throw err;}
-    return j;
-  }finally{clearTimeout(t);}
-}
-async function findGist(){
-  for(let page=1;page<=5;page++){
-    const list=await gh(`/gists?per_page=100&page=${page}`);
-    const g=(list||[]).find(x=>x.files&&x.files[GIST_FILE]);
-    if(g)return g.id;
-    if(!list||list.length<100)break;
-  }
-  return null;
-}
-async function readGist(id){
-  const g=await gh('/gists/'+id);
-  const f=g.files&&g.files[GIST_FILE];if(!f)return null;
-  try{const d=JSON.parse(f.content);return {words:d.words||{},notes:d.notes||{},hard:d.hard||{}};}catch(e){return null;}
-}
-/* 두 기기의 기록 합치기: 같은 항목은 더 최근 기록이 이겨요 */
+function scheduleSync(){}
 function mergeLib(a,b){
   const out={words:{},notes:{},hard:{}};
   const keys=(x,y)=>new Set([...Object.keys(x||{}),...Object.keys(y||{})]);
@@ -1460,81 +1576,7 @@ function applyFromSync(){
   const need=(shownKey&&!wordByKey.has(shownKey))||(!shownKey&&S.order.length>0)||(S.phase==='retry'&&shownKey&&removedHard.has(shownKey));
   if(need&&!busy)refreshView();else{updateProgress();updateNoteBtn();}
 }
-function syncErrText(e){
-  if(e&&e.status===401)return '토큰이 맞지 않거나 만료됐어요. 새 토큰을 붙여넣어 주세요.';
-  if(e&&e.status===403)return '권한이 부족하거나 요청이 너무 많아요. 토큰에 gist 권한이 있는지 확인해 주세요.';
-  if(e&&e.status===404)return '저장 위치를 찾지 못했어요. 토큰에 gist 권한이 있는지 확인해 주세요.';
-  return '동기화하지 못했어요. 인터넷 연결을 확인해 주세요.';
-}
-async function syncNow(){
-  const cfg=syncCfg();if(!cfg||!cfg.token)return;
-  if(syncing){syncAgain=true;return;}
-  syncing=true;setSyncStatus('busy','동기화 중…');
-  try{
-    let id=cfg.gistId||await findGist();
-    let remote=null;
-    if(id){
-      try{remote=await readGist(id);}
-      catch(e){if(e.status===404)id=null;else throw e;}   // 지워진 Gist면 새로 만들어요
-    }
-    const merged=remote?mergeLib(LIB,remote):LIB;
-    const changedLocal=sig(merged)!==sig(LIB);
-    const changedRemote=!remote||sig(merged)!==sig(remote);
-    LIB=merged;saveLib();
-    if(changedLocal)applyFromSync();
-    if(changedRemote){
-      const body=JSON.stringify({v:1,words:LIB.words,notes:LIB.notes,hard:LIB.hard});
-      if(id){await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[GIST_FILE]:{content:body}}})});}
-      else{
-        const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'wordmaster-data',public:false,files:{[GIST_FILE]:{content:body}}})});
-        id=g.id;
-      }
-    }
-    if(id!==cfg.gistId)saveCfg(Object.assign({},cfg,{gistId:id}));
-    setSyncStatus('ok','동기화 완료 ('+nowLabel()+')');
-  }catch(e){
-    setSyncStatus('err',syncErrText(e));
-  }finally{
-    syncing=false;
-    if(syncAgain){syncAgain=false;scheduleSync(300);}
-  }
-}
-function scheduleSync(ms){
-  if(!syncCfg())return;
-  clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,ms||1500);
-}
-$('openSync').addEventListener('click',()=>{
-  const cfg=syncCfg();
-  $('syncToken').value='';
-  $('syncInfo').textContent=cfg
-    ?'연결돼 있어요. 단어·메모·틀린 단어장이 기기끼리 자동으로 맞춰져요. (사이클 진행 기록은 기기마다 따로예요)'
-    :'휴대폰과 태블릿에서 같은 단어를 쓰려면 GitHub 토큰으로 연결해요. 아래 "토큰 만드는 방법"을 따라 해 주세요.';
-  $('syncToken').placeholder=cfg?'(연결됨 · 토큰을 바꿀 때만 입력)':'GitHub 토큰 붙여넣기 (ghp_...)';
-  $('syncOff').classList.toggle('hidden',!cfg);
-  if(!cfg)setSyncStatus('off','연결 안 됨');
-  openModal('syncModal');
-});
-$('syncGo').addEventListener('click',async()=>{
-  const tok=$('syncToken').value.trim();
-  let cfg=syncCfg();
-  if(tok){
-    if(!/^[A-Za-z0-9_\-]{20,}$/.test(tok)){setSyncStatus('err','토큰 모양이 이상해요. 복사한 전체를 붙여넣었는지 확인해 주세요.');return;}
-    cfg={token:tok,gistId:null};saveCfg(cfg);
-  }else if(!cfg){setSyncStatus('err','토큰을 붙여넣어 주세요.');return;}
-  $('syncOff').classList.remove('hidden');
-  await syncNow();
-});
-$('syncOff').addEventListener('click',()=>{
-  if(!confirm('연결을 끊을까요? 이 기기의 단어는 그대로 남아요.'))return;
-  saveCfg(null);setSyncStatus('off','연결 안 됨');$('syncOff').classList.add('hidden');
-});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleSync(500);});
-window.addEventListener('online',()=>scheduleSync(500));
-
 initQuiz();
-setSyncStatus(syncCfg()?'busy':'off',syncCfg()?'동기화 중…':'연결 안 됨');
-if(syncCfg())syncNow();
-
 </script>
 
 
