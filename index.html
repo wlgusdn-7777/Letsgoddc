@@ -566,6 +566,9 @@
   .controls .btn-x,.btn.btn-x{background:linear-gradient(180deg,#f6b0a8,#e2776a);border:0;color:#4a1712;}
   .btn.ghost{background:#fbf5ea;border:1px solid #b79e83;color:#4a3b32;}
   #openAdd,#revealBtn{background:#1f2937;border:1px solid #1f2937;color:#fff;}
+  .slot.en{flex-direction:column;align-items:stretch;gap:4px;}
+  .slot.en input{flex:none;width:100%;}
+  .slot.en .blank{font-size:1.5rem;letter-spacing:3px;overflow-wrap:anywhere;color:#4a3b32;}
 </style>
 </head>
 <body>
@@ -753,7 +756,9 @@ const wordByKey=new Map();
 function rebuildMap(){wordByKey.clear();for(const w of getPool())wordByKey.set(keyOf(w),w);}
 const curWord=()=>wordByKey.get(S.order[S.pos]);
 const isTyped=m=>m==='ko2en'||m==='en2ko_t';   // 직접 쓰는 문제 (영어 쓰기 / 한글 뜻 쓰기)
-function saveState(){lsSave(LS_STATE,S);}
+let acted=false;   // 직접 문제를 푼 뒤에만 '최근 진행'으로 기록해요
+function saveState(){if(acted)S.u=Date.now();lsSave(LS_STATE,S);if(acted)scheduleSync(4000);}
+for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,e=>{if(!(e.target.closest&&e.target.closest('#tokenModal')))acted=true;},true);
 function loadState(){
   try{const v=JSON.parse(localStorage.getItem(LS_STATE));
     if(v&&Array.isArray(v.order)&&typeof v.pos==='number'&&v.ans&&v.streak)return v;}catch(e){}
@@ -912,21 +917,38 @@ function givenOf(k){
   const parts=splitMeanings(w.ko);
   return parts.some(p=>m.includes(p))?parts.filter(p=>!m.includes(p)):[];
 }
-/* 영어 쓰기: 뜻이 겹치는 다른 단어가 있으면, 구별되는 글자를 뚫어서 보여 줘요 */
-function synonymHint(w){
-  const set=x=>splitMeanings(x.ko).map(koNorm).filter(Boolean);
-  const mine=set(w),me=w.en.toLowerCase();
-  const syn=getPool().filter(o=>o.en.toLowerCase()!==me&&set(o).some(m=>mine.includes(m))).map(o=>o.en.toLowerCase());
-  if(!syn.length)return null;
-  const open=new Set(),L=[...me],ok=i=>L[i]!==' '&&L[i]!=='-';
-  for(const s of syn){
-    if([...open].some(i=>L[i]!==s[i]))continue;
-    let i=L.findIndex((c,n)=>ok(n)&&!s.includes(c));
-    if(i<0)i=L.findIndex((c,n)=>ok(n)&&c!==s[n]);
+/* 영어 쓰기: 뜻이 겹치는 단어를 모두 모아, 글자 수만큼 네모칸을 보여 줘요 */
+function answersFor(w){
+  const set=x=>splitMeanings(x.ko).map(koNorm).filter(Boolean),mine=set(w),map=new Map([[norm(w.en),w]]);
+  for(const o of getPool())if(!map.has(norm(o.en))&&set(o).some(m=>mine.includes(m)))map.set(norm(o.en),o);
+  return [...map.values()].sort((a,b)=>a.en.localeCompare(b.en));
+}
+/* 단어가 여러 개면 서로 구별되는 글자를 하나씩 열어 줘요 */
+function boxes(word,all){
+  const L=[...word.toLowerCase()],open=new Set(),ok=i=>L[i]!==' '&&L[i]!=='-';
+  for(const o of all){
+    const t=o.en.toLowerCase();if(t===L.join('')||[...open].some(i=>L[i]!==t[i]))continue;
+    let i=L.findIndex((c,n)=>ok(n)&&!t.includes(c));
+    if(i<0)i=L.findIndex((c,n)=>ok(n)&&c!==t[n]);
     if(i>=0)open.add(i);
   }
-  if(!open.size)open.add(0);
-  return [...w.en].map((c,i)=>open.has(i)||!ok(i)?c:'_').join('');
+  return [...word].map((c,i)=>open.has(i)||!ok(i)?c:'□').join('');
+}
+function buildEnSlots(w){
+  const box=$('slots'),list=answersFor(w);box.replaceChildren();
+  list.forEach((o,i)=>{
+    const row=document.createElement('label');row.className='slot en';
+    const p=document.createElement('div');p.className='blank';
+    p.textContent=(list.length>1?(i+1)+'. ':'')+boxes(o.en,list);
+    const inp=document.createElement('input');inp.type='text';inp.autocomplete='off';inp.autocapitalize='off';inp.spellcheck=false;
+    inp.dataset.en=o.en;
+    inp.addEventListener('keydown',e=>{
+      if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();
+      const next=[...box.querySelectorAll('input')].find(x=>!x.value.trim());
+      if(next)next.focus();else submitTyped();
+    });
+    row.append(p,inp);box.appendChild(row);
+  });
 }
 function buildSlots(w){
   const box=$('slots');box.replaceChildren();
@@ -957,7 +979,7 @@ function setupQuestion(w,mode){
   $('meaning').textContent='';$('feedback').textContent='';
   $('feedback').classList.remove('strong-feedback');$('feedback').style.color='';
   for(const id of ['nextBtn','acceptBtn','xChoice','pickBox'])$(id).classList.add('hidden');
-  $('slots').classList.toggle('hidden',mode!=='en2ko_t');
+  $('slots').classList.toggle('hidden',mode==='en2ko');
   const wd=$('wordDisplay');
   if(mode==='en2ko'){
     wd.classList.remove('ko-prompt');wd.textContent=w.en;
@@ -971,17 +993,9 @@ function setupQuestion(w,mode){
     $('typeBox').classList.remove('hidden');
     $('typeInput').value='';$('typeInput').disabled=false;$('typeSubmit').disabled=false;
     const slots=mode==='en2ko_t';
-    $('typeInput').classList.toggle('hidden',slots);
-    if(slots)buildSlots(w);
-    else{
-      const h=synonymHint(w);
-      if(h){
-        const a=document.createElement('div');a.className='blank';a.textContent=h;
-        const b=document.createElement('div');b.className='hint-note';b.textContent='뜻이 비슷한 단어가 있어서 힌트를 드려요';
-        $('meaning').append(a,b);
-      }
-    }
-    if(S.phase!=='review'&&!(S.pending&&S.pending.length)){try{(slots?$('slots').querySelector('input:not([readonly])'):$('typeInput')).focus();}catch(e){}}   // 확인 화면·삭제 창 뒤에서 키보드가 올라오지 않게
+    $('typeInput').classList.add('hidden');
+    if(slots)buildSlots(w);else buildEnSlots(w);
+    if(S.phase!=='review'&&!(S.pending&&S.pending.length)){try{$('slots').querySelector('input:not([readonly])').focus();}catch(e){}}   // 확인 화면·삭제 창 뒤에서 키보드가 올라오지 않게
   }
 }
 function showWord(){
@@ -1072,12 +1086,12 @@ function koMatches(typed,ko){
 }
 function submitTyped(){
   if(busy||!shownKey||!isTyped(curMode))return;
-  const typed=$('typeInput').value;
-  const slots=curMode==='en2ko_t';
-  if(slots?[...$('slots').querySelectorAll('input')].some(x=>!x.value.trim()):!typed.trim())return;
+  const inputs=[...$('slots').querySelectorAll('input')];
+  if(inputs.some(x=>!x.value.trim()))return;
   const retry=S.phase==='retry'&&S.retry;
   const w=wordByKey.get(shownKey);
-  const known=curMode==='ko2en'?norm(typed)===norm(w.en):slotsCorrect(w);
+  const known=curMode==='ko2en'?inputs.every(x=>norm(x.value)===norm(x.dataset.en)):slotsCorrect(w);
+  if(curMode==='ko2en'&&!known)inputs.forEach(x=>x.previousSibling.textContent+=' → '+x.dataset.en);
   $('slots').querySelectorAll('input').forEach(x=>x.disabled=true);
   $('typeInput').disabled=true;$('typeSubmit').disabled=true;
   revealed=true;showAnswer(w);
@@ -1527,7 +1541,70 @@ function deleteKeys(keys){
    사이클 진행 상황과 연속 기록은 기기마다 따로예요. */
 const GIST_FILE='wordmaster-data.json';
 let syncing=false, syncAgain=false, syncTimer=null;
-function scheduleSync(){}
+function syncCfg(){try{return JSON.parse(localStorage.getItem(LS_SYNC))||null;}catch(e){return null;}}
+async function gh(path,opts){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+  try{
+    const r=await fetch('https://api.github.com'+path,Object.assign({signal:ctl.signal,cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+syncCfg().token}},opts||{}));
+    if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e;}
+    return await r.json();
+  }finally{clearTimeout(t);}
+}
+async function findGist(){
+  for(let p=1;p<=5;p++){
+    const list=await gh(`/gists?per_page=100&page=${p}`);
+    const g=list.find(x=>x.files&&x.files[GIST_FILE]);
+    if(g)return g.id;
+    if(list.length<100)break;
+  }
+  return null;
+}
+async function readGist(id){
+  const f=(await gh('/gists/'+id)).files[GIST_FILE];if(!f)return null;
+  const text=f.truncated?await (await fetch(f.raw_url,{cache:'no-store'})).text():f.content;
+  const d=JSON.parse(text);return {words:d.words||{},notes:d.notes||{},hard:d.hard||{},state:d.state||null};
+}
+async function syncNow(){
+  const cfg=syncCfg();if(!cfg||!cfg.token)return;
+  if(syncing){syncAgain=true;return;}
+  syncing=true;
+  try{
+    let id=cfg.gistId||await findGist(),remote=null;
+    if(id){try{remote=await readGist(id);}catch(e){if(e.status===404)id=null;else throw e;}}
+    const merged=remote?mergeLib(LIB,remote):LIB;
+    const changedLocal=sig(merged)!==sig(LIB),changedRemote=!remote||sig(merged)!==sig(remote);
+    const rs=remote&&remote.state,takeState=!!rs&&(rs.u||0)>(S.u||0);
+    LIB=merged;saveLib();
+    if(takeState){S=rs;acted=false;}
+    if(changedLocal||takeState){const was=acted;acted=false;applyFromSync();if(takeState)refreshView();acted=was;}
+    if(changedRemote||!rs||(S.u||0)>(rs.u||0)){
+      if(!S.u){S.u=1;lsSave(LS_STATE,S);}
+      const body=JSON.stringify({v:2,words:LIB.words,notes:LIB.notes,hard:LIB.hard,state:S});
+      const files={[GIST_FILE]:{content:body}};
+      if(id)await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files})});
+      else id=(await gh('/gists',{method:'POST',body:JSON.stringify({description:'wordmaster-data',public:false,files})})).id;
+    }
+    if(id!==cfg.gistId)lsSave(LS_SYNC,{token:cfg.token,gistId:id});
+  }catch(e){
+    if(e.status===401)askToken('토큰이 맞지 않아요. 다시 붙여넣어 주세요.');
+  }finally{
+    syncing=false;
+    if(syncAgain){syncAgain=false;scheduleSync(300);}
+  }
+}
+function scheduleSync(ms){if(!syncCfg())return;clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,ms||1500);}
+function askToken(msg){
+  if($('tokenModal'))return;
+  const m=document.createElement('div');m.className='modal';m.id='tokenModal';
+  m.innerHTML='<div class="modal-box"><h3>기기 연결 (처음 한 번)</h3><div class="m-status"></div><input type="text" id="tokenIn" placeholder="ghp_..." autocomplete="off"><div class="row end"><button type="button" class="m-btn ghost">나중에</button><button type="button" class="m-btn">연결</button></div></div>';
+  m.querySelector('.m-status').textContent=msg;
+  const [later,go]=m.querySelectorAll('button');
+  later.onclick=()=>m.remove();
+  go.onclick=()=>{const t=m.querySelector('input').value.trim();if(!/^[A-Za-z0-9_]{20,}$/.test(t))return;lsSave(LS_SYNC,{token:t,gistId:null});m.remove();acted=false;syncNow();};
+  document.body.appendChild(m);
+}
+document.addEventListener('visibilitychange',()=>scheduleSync(300));
+window.addEventListener('online',()=>scheduleSync(500));
 function mergeLib(a,b){
   const out={words:{},notes:{},hard:{}};
   const keys=(x,y)=>new Set([...Object.keys(x||{}),...Object.keys(y||{})]);
@@ -1577,6 +1654,7 @@ function applyFromSync(){
   if(need&&!busy)refreshView();else{updateProgress();updateNoteBtn();}
 }
 initQuiz();
+if(syncCfg())syncNow();else askToken('GitHub 토큰을 붙여넣으면 폰과 패드가 자동으로 맞춰져요.');
 </script>
 
 
