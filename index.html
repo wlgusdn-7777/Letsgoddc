@@ -1654,6 +1654,17 @@ function applyFromSync(){
   if(need&&!busy)refreshView();else{updateProgress();updateNoteBtn();}
 }
 initQuiz();
+/* 단축키: Enter=다음, K=정답으로 인정, F=기억나요, G=다시 외울래요 (한글 입력 상태에서도 동작) */
+document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.repeat||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(document.querySelector('.modal:not(.hidden)'))return;
+  if(e.target.closest&&e.target.closest('input:not(:disabled):not([readonly]),textarea'))return;
+  const id=e.key==='Enter'?'nextBtn':{KeyK:'acceptBtn',KeyF:'btnO',KeyG:'btnX'}[e.code];
+  if(!id)return;
+  const b=$(id);
+  if(b.disabled||!b.offsetParent)return;
+  e.preventDefault();b.click();
+});
 if(syncCfg())syncNow();else askToken('GitHub 토큰을 붙여넣으면 폰과 패드가 자동으로 맞춰져요.');
 </script>
 
