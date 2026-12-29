@@ -1148,11 +1148,17 @@ function startRetry(){
   S.modeFor=null;saveState();
   refreshView();
 }
+/* 복습을 끝내면 틀린 단어장을 비워요. 다음 복습엔 다음 사이클에서 틀린 것만 나와요 */
+function clearHard(){
+  for(const k of S.hard){S.wrongStreak[k]=0;const h=LIB.hard[k];if(h)h.r=Math.max(Date.now(),(h.t||0)+1);}
+  S.hard=[];S.hardM={};
+  saveLib();scheduleSync();
+}
 function showRetryQuestion(){
   const R=S.retry;
   if(R.idx>=R.queue.length){
     if(R.wrong.length){R.round++;R.queue=shuffle(R.wrong);R.idx=0;R.wrong=[];saveState();}  // 틀린 것만 다시
-    else{S.phase='quiz';S.retry=null;saveState();refreshView();return;}                       // 모두 맞힘 → 다음 사이클
+    else{clearHard();S.phase='quiz';S.retry=null;saveState();refreshView();return;}                       // 모두 맞힘 → 다음 사이클
   }
   const k=R.queue[R.idx],w=wordByKey.get(k);
   shownKey=k;
