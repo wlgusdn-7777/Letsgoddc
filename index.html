@@ -569,6 +569,9 @@
   .slot.en{flex-direction:column;align-items:stretch;gap:4px;}
   .slot.en input{flex:none;width:100%;}
   .slot.en .blank{font-size:1.5rem;letter-spacing:3px;overflow-wrap:anywhere;color:#4a3b32;}
+  .part-row{gap:6px;margin-bottom:8px;flex-wrap:nowrap;}
+  .part-row .m-btn{flex:none;}
+  .part-row .part-name{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -594,6 +597,7 @@
       <div id="meaning" aria-live="polite"></div>
       <div id="feedback" aria-live="polite"></div>
       <div class="toolbar">
+        <button class="tool-btn" id="openParts" type="button">파트</button>
         <button class="tool-btn" id="openAdd" type="button">추가</button>
         <button class="tool-btn del" id="openDel" type="button">삭제</button>
       </div>
@@ -680,6 +684,14 @@
   </div>
 </div>
 
+<div class="modal hidden" id="partModal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h3>어느 파트를 공부할까요?</h3>
+    <div id="partList"></div>
+    <div class="row end"><button class="m-btn" type="button" id="partAdd">+ 파트 만들기</button><button class="m-btn ghost" type="button" data-close="partModal">닫기</button></div>
+  </div>
+</div>
+
 <div class="modal hidden sticky" id="noteModal" role="dialog" aria-modal="true">
   <div class="modal-box">
     <div class="note-head">
@@ -725,7 +737,10 @@ const lsLoad=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.is
 const lsLoadObj=k=>{try{const v=JSON.parse(localStorage.getItem(k));return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}catch(e){return {};}};
 const lsSave=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}};
 let addedWords=lsLoad(LS_ADDED), deletedKeys=new Set(lsLoad(LS_DEL)), notes=lsLoadObj(LS_NOTES);
-function getPool(){return BASE_WORDS.filter(w=>!deletedKeys.has(keyOf(w))).concat(addedWords);}
+const LS_PART='wm_part_v1';
+let curPart='1';try{curPart=localStorage.getItem(LS_PART)||'1';}catch(e){}
+function partOf(k){const o=LIB.of&&LIB.of[k];return o?o.p:'1';}
+function getPool(){return BASE_WORDS.filter(w=>!deletedKeys.has(keyOf(w))).concat(addedWords).filter(w=>partOf(keyOf(w))===curPart);}
 
 /* ===== 기기 동기화용 기록 =====
    단어/메모/틀린 단어장의 "언제 추가·삭제했는지"를 함께 기록해 두고, 기기끼리 합칠 때 최신 기록이 이기게 해요. */
@@ -759,7 +774,7 @@ const curWord=()=>wordByKey.get(S.order[S.pos]);
 const isTyped=m=>m==='ko2en'||m==='en2ko_t';   // 직접 쓰는 문제 (영어 쓰기 / 한글 뜻 쓰기)
 let acted=false;   // 직접 문제를 푼 뒤에만 '최근 진행'으로 기록해요
 function saveState(){if(acted)S.u=Date.now();lsSave(LS_STATE,S);if(acted)scheduleSync(4000);}
-for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,e=>{if(!(e.target.closest&&e.target.closest('#tokenModal')))acted=true;},true);
+for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,e=>{if(!(e.target.closest&&e.target.closest('#tokenModal,#partModal,#openParts')))acted=true;},true);
 function loadState(){
   try{const v=JSON.parse(localStorage.getItem(LS_STATE));
     if(v&&Array.isArray(v.order)&&typeof v.pos==='number'&&v.ans&&v.streak)return v;}catch(e){}
@@ -820,6 +835,66 @@ function endCycle(){
   S.phase=S.hard.some(k=>wordByKey.has(k))?'review':'quiz';S.retry=null;
   saveState();
 }
+/* ===== 파트 (최대 5개). 단어가 어느 파트인지는 LIB.of, 파트별 진행 상태는 S.saved ===== */
+const MAX_PARTS=5;
+function liveParts(){
+  LIB.parts=LIB.parts||{};LIB.of=LIB.of||{};
+  if(!LIB.parts['1'])LIB.parts['1']={name:'파트 1',t:1,d:0};
+  let a=Object.entries(LIB.parts).filter(([,p])=>(p.t||0)>(p.d||0));
+  if(!a.length){LIB.parts['1'].t=Date.now();a=[['1',LIB.parts['1']]];}
+  return a.sort((x,y)=>(x[0]==='1'?0:+x[0].slice(1))-(y[0]==='1'?0:+y[0].slice(1)));
+}
+function usePart(id){
+  const part=S.part||'1';
+  if(part===id){S.part=id;return;}
+  const {saved={},part:_,u,...cur}=S;
+  saved[part]=cur;
+  S=Object.assign(saved[id]||{order:[],pos:0,cycle:1,ans:{},wans:{},streak:{},okIdx:0,ngIdx:0,pending:[],hard:[],hardM:{},wrongStreak:{},phase:'quiz',retry:null},{saved,part:id,u});
+  delete saved[id];
+}
+function fixPart(){
+  const live=liveParts();
+  if(!live.some(([id])=>id===curPart))curPart=live[0][0];
+  lsSave_part();usePart(curPart);
+}
+function lsSave_part(){try{localStorage.setItem(LS_PART,curPart);}catch(e){}}
+function openPart(id){
+  clearTimeout(advTimer);busy=false;waitNext=false;revealed=false;shownKey=null;lastRetry=null;
+  closeModal('reviewModal');
+  curPart=id;fixPart();applyFromSync();refreshView();renderParts();
+}
+function renderParts(){
+  const box=$('partList');box.replaceChildren();
+  const live=liveParts();
+  for(const [id,p] of live){
+    const row=document.createElement('div');row.className='row part-row';
+    const mk=(text,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className='m-btn '+cls;b.textContent=text;b.onclick=fn;row.appendChild(b);};
+    const n=addedWords.filter(w=>partOf(keyOf(w))===id).length;
+    mk(`${p.name} (${n}개)`,id===curPart?'part-name':'ghost part-name',()=>{openPart(id);closeModal('partModal');});
+    mk('이름','ghost',()=>{
+      const name=(prompt('파트 이름',p.name)||'').trim().slice(0,20);
+      if(name){p.name=name;p.t=Date.now();savePart();}
+    });
+    if(live.length>1)mk('삭제','danger',()=>{
+      if(!confirm(`"${p.name}" 파트를 삭제할까요?\n안에 있는 단어 ${n}개도 함께 삭제돼요.`))return;
+      const now=Date.now();p.d=Math.max(now,p.t+1);
+      for(const [k,w] of Object.entries(LIB.words))if(partOf(k)===id)w.d=Math.max(now,(w.t||0)+1);
+      if(id===curPart)openPart(liveParts()[0][0]);
+      if(S.saved)delete S.saved[id];
+      savePart();openPart(curPart);
+    });
+    box.appendChild(row);
+  }
+  $('partAdd').disabled=live.length>=MAX_PARTS;
+  $('openParts').textContent=LIB.parts[curPart].name;
+}
+function savePart(){saveLib();saveState();scheduleSync();renderParts();}
+function addPart(){
+  const n=liveParts().length;if(n>=MAX_PARTS)return;
+  const name=(prompt('새 파트 이름',`파트 ${n+1}`)||'').trim().slice(0,20);if(!name)return;
+  const id='p'+Date.now();LIB.parts[id]={name,t:Date.now(),d:0};
+  savePart();
+}
 function initQuiz(){
   rebuildMap();
   S=loadState();
@@ -827,6 +902,7 @@ function initQuiz(){
   S.pending=S.pending||[];S.okIdx=S.okIdx||0;S.ngIdx=S.ngIdx||0;
   S.hard=S.hard||[];S.hardM=S.hardM||{};S.wrongStreak=S.wrongStreak||{};S.wans=S.wans||{};
   S.phase=S.phase||'quiz';S.retry=S.retry||null;
+  fixPart();rebuildMap();
   migrateLib();
   // 저장된 상태를 현재 단어 목록과 맞추기
   const gone=new Set(S.order.filter(k=>!wordByKey.has(k)));
@@ -1473,7 +1549,10 @@ $('addConfirm').addEventListener('click',()=>{
   const en=$('addWord').value.trim(), ko=$('addMeaning').value.trim();
   if(!en||!ko){$('addStatus').textContent='단어와 뜻을 모두 입력해 주세요.';return;}
   if(getPool().some(w=>w.en.toLowerCase()===en.toLowerCase())){$('addStatus').textContent='이미 퀴즈에 있는 단어예요.';return;}
+  const other=addedWords.find(x=>x.en.toLowerCase()===en.toLowerCase()&&x.ko===ko);
+  if(other){$('addStatus').textContent=`이미 "${LIB.parts[partOf(keyOf(other))].name}" 파트에 있어요.`;return;}
   const w={en,ko};
+  LIB.of[keyOf(w)]={p:curPart,t:Date.now()};
   addedWords.push(w);
   const ok=lsSave(LS_ADDED,addedWords);
   LIB.words[keyOf(w)]={en:w.en,ko:w.ko,t:Date.now(),d:0};
@@ -1575,7 +1654,7 @@ async function findGist(){
 async function readGist(id){
   const f=(await gh('/gists/'+id)).files[GIST_FILE];if(!f)return null;
   const text=f.truncated?await (await fetch(f.raw_url,{cache:'no-store'})).text():f.content;
-  const d=JSON.parse(text);return {words:d.words||{},notes:d.notes||{},hard:d.hard||{},state:d.state||null};
+  const d=JSON.parse(text);return {words:d.words||{},notes:d.notes||{},hard:d.hard||{},parts:d.parts||{},of:d.of||{},state:d.state||null};
 }
 async function syncNow(){
   const cfg=syncCfg();if(!cfg||!cfg.token)return;
@@ -1589,10 +1668,10 @@ async function syncNow(){
     const rs=remote&&remote.state,takeState=!!rs&&(rs.u||0)>(S.u||0);
     LIB=merged;saveLib();
     if(takeState){S=rs;acted=false;}
-    if(changedLocal||takeState){const was=acted;acted=false;applyFromSync();if(takeState)refreshView();acted=was;}
+    if(changedLocal||takeState){const was=acted;acted=false;fixPart();applyFromSync();if(takeState)refreshView();renderParts();acted=was;}
     if(changedRemote||!rs||(S.u||0)>(rs.u||0)){
       if(!S.u){S.u=1;lsSave(LS_STATE,S);}
-      const body=JSON.stringify({v:2,words:LIB.words,notes:LIB.notes,hard:LIB.hard,state:S});
+      const body=JSON.stringify({v:2,words:LIB.words,notes:LIB.notes,hard:LIB.hard,parts:LIB.parts,of:LIB.of,state:S});
       const files={[GIST_FILE]:{content:body}};
       if(id)await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files})});
       else id=(await gh('/gists',{method:'POST',body:JSON.stringify({description:'wordmaster-data',public:false,files})})).id;
@@ -1619,7 +1698,11 @@ function askToken(msg){
 document.addEventListener('visibilitychange',()=>scheduleSync(300));
 window.addEventListener('online',()=>scheduleSync(500));
 function mergeLib(a,b){
-  const out={words:{},notes:{},hard:{}};
+  const out={words:{},notes:{},hard:{},parts:{},of:{}};
+  for(const f of ['parts','of'])for(const src of [a[f]||{},b[f]||{}])for(const [k,v] of Object.entries(src)){
+    const o=out[f][k];
+    out[f][k]=!o?v:f==='of'?((v.t||0)>(o.t||0)?v:o):{name:(v.t||0)>(o.t||0)?v.name:o.name,t:Math.max(v.t||0,o.t||0),d:Math.max(v.d||0,o.d||0)};
+  }
   const keys=(x,y)=>new Set([...Object.keys(x||{}),...Object.keys(y||{})]);
   for(const k of keys(a.words,b.words)){
     const x=a.words[k],y=b.words[k];
@@ -1642,7 +1725,7 @@ function mergeLib(a,b){
   return out;
 }
 const sortObj=v=>(v&&typeof v==='object'&&!Array.isArray(v))?Object.fromEntries(Object.entries(v).sort(([x],[y])=>x<y?-1:x>y?1:0).map(([k,val])=>[k,sortObj(val)])):v;
-const sig=o=>JSON.stringify(sortObj({words:o.words||{},notes:o.notes||{},hard:o.hard||{}}));
+const sig=o=>JSON.stringify(sortObj({words:o.words||{},notes:o.notes||{},hard:o.hard||{},parts:o.parts||{},of:o.of||{}}));
 /* 합친 결과를 이 기기의 단어/메모/틀린 단어장에 반영 */
 function applyFromSync(){
   addedWords=Object.entries(LIB.words).filter(([k,w])=>w&&(w.t||0)>(w.d||0)).sort((a,b)=>a[1].t-b[1].t).map(([k,w])=>({en:w.en,ko:w.ko}));
@@ -1667,6 +1750,9 @@ function applyFromSync(){
   if(need&&!busy)refreshView();else{updateProgress();updateNoteBtn();}
 }
 initQuiz();
+$('openParts').addEventListener('click',()=>{renderParts();openModal('partModal');});
+$('partAdd').addEventListener('click',addPart);
+renderParts();openModal('partModal');
 /* Shift+K = 모르겠다. 답칸에 K가 입력되지 않게 먼저 가로채요 */
 document.addEventListener('keydown',e=>{
   if(!e.shiftKey||e.code!=='KeyK'||e.ctrlKey||e.metaKey||e.altKey)return;
