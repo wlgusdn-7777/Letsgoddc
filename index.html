@@ -703,7 +703,7 @@
         <button class="m-btn hidden" type="button" id="noteSave">저장</button>
       </div>
     </div>
-    <div class="row"><button class="m-btn" type="button" id="noteCheck">검토</button><button class="m-btn ghost" type="button" id="noteEdit">수정</button></div>
+    <div class="row"><button class="m-btn" type="button" id="noteCheck">검토</button><button class="m-btn ghost" type="button" id="wordEdit">수정</button></div>
     <div class="check-result" id="checkResult" aria-live="polite"></div>
     <div class="note-view" id="noteView"></div>
     <textarea class="note-area hidden" id="noteArea" placeholder="이 단어의 특징을 적어 보세요" spellcheck="false"></textarea>
@@ -1260,7 +1260,7 @@ let noteKey=null, noteEditing=false, pendingNote='';
 const noteText=k=>k===NEW_KEY?pendingNote:(notes[k]||'');
 function updateNoteBtn(){
   const btn=$('openNote');
-  const hide=!shownKey||(isTyped(curMode)&&!revealed);   // 직접 쓰는 문제를 풀기 전에는 숨겨요(정답이 보일 수 있으니까)
+  const hide=!shownKey||(isTyped(curMode)&&!revealed&&S.phase!=='retry');   // 직접 쓰는 문제를 풀기 전에는 숨겨요(정답이 보일 수 있으니까)
   btn.classList.toggle('hidden',hide);
   btn.classList.toggle('has-note',!!(shownKey&&noteText(shownKey)));
 }
@@ -1278,7 +1278,7 @@ function renderNote(){
 function openNote(k,showKo){
   const w=wordByKey.get(k);if(!w)return;
   noteKey=k;noteEditing=false;$('checkResult').textContent='';
-  $('noteWord').textContent=w.en;
+  $('noteWord').textContent=(curMode==='ko2en'&&k===shownKey&&!revealed)?'추가설명':w.en;   // 영어 쓰기 중엔 정답을 가려요
   $('noteKo').textContent=showKo?w.ko:'';
   renderNote();openModal('noteModal');
 }
@@ -1751,7 +1751,7 @@ function applyFromSync(){
 }
 initQuiz();
 /* 단어 수정: 키(영어|뜻)가 바뀌면 메모·틀린 단어장·진행 기록도 같이 옮겨요 */
-$('noteEdit').addEventListener('click',()=>{
+$('wordEdit').addEventListener('click',()=>{
   const out=$('checkResult'),old=noteKey,w=wordByKey.get(old);
   if(!w){out.textContent='추가 중인 단어는 입력칸에서 바로 고쳐 주세요.';return;}
   const en=(prompt('영어 단어',w.en)||'').trim();if(!en)return;
