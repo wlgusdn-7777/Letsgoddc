@@ -572,6 +572,7 @@
   .part-row{gap:6px;margin-bottom:8px;flex-wrap:nowrap;}
   .part-row .m-btn{flex:none;}
   .part-row .part-name{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .inline-note{width:100%;max-width:560px;margin:6px auto;padding:10px 12px;border-radius:3px;background:#ede0cb;color:#4a3b32;white-space:pre-wrap;overflow-wrap:anywhere;max-height:30vh;overflow-y:auto;text-align:left;line-height:1.5;}
 </style>
 </head>
 <body>
@@ -595,6 +596,7 @@
       </div>
       
       <div id="meaning" aria-live="polite"></div>
+        <div class="inline-note hidden" id="inlineNote"></div>
       <div id="feedback" aria-live="polite"></div>
       <div class="toolbar">
         <button class="tool-btn" id="openParts" type="button">파트</button>
@@ -1049,6 +1051,9 @@ function slotsCorrect(w){
   });
 }
 function setupQuestion(w,mode){
+  // 복습 문제를 낼 때는 추가설명을 화면에 바로 보여 줘요
+  const memo=S.phase==='retry'?noteText(keyOf(w)):'';
+  $('inlineNote').textContent=memo?'추가설명\n'+memo:'';$('inlineNote').classList.toggle('hidden',!memo);
   curMode=mode;revealed=false;waitNext=false;
   $('meaning').textContent='';$('feedback').textContent='';
   $('feedback').classList.remove('strong-feedback');$('feedback').style.color='';
@@ -1260,7 +1265,7 @@ let noteKey=null, noteEditing=false, pendingNote='';
 const noteText=k=>k===NEW_KEY?pendingNote:(notes[k]||'');
 function updateNoteBtn(){
   const btn=$('openNote');
-  const hide=!shownKey||(isTyped(curMode)&&!revealed&&S.phase!=='retry');   // 직접 쓰는 문제를 풀기 전에는 숨겨요(정답이 보일 수 있으니까)
+  const hide=!shownKey;   // 문제를 내는 동안에도 항상 보여요
   btn.classList.toggle('hidden',hide);
   btn.classList.toggle('has-note',!!(shownKey&&noteText(shownKey)));
 }
